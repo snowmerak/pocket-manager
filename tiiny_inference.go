@@ -268,12 +268,14 @@ func (s *TiinyService) OCR(ctx context.Context, model, image string, layout bool
 	}
 	defer done()
 	path := "/v1/ocr"
+	input := image
 	if layout {
 		path += "/layout"
+		input = content
 	}
-	// Both endpoints accept bare Base64. The WebView uses a data URL for preview.
+	// Text OCR treats the leading slash in bare JPEG Base64 as a local path.
 	raw, err := client.json(ctx, http.MethodPost, path+"?model="+url.QueryEscape(model), "", map[string]string{
-		"input": content, "response_format": "json",
+		"input": input, "response_format": "json",
 	})
 	if err != nil {
 		return TiinyOCRResult{}, err
