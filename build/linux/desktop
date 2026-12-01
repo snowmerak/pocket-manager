@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=Pocket Viewer
+Comment=Pocket Viewer desktop app
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/pocket-viewer.exe %u
+Terminal=false
+Type=Application
+Icon=pocket-viewer.exe
+Categories=Utility;
+StartupWMClass=pocket-viewer.exe
+
+ 
