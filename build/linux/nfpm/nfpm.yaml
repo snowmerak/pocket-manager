@@ -19,7 +19,7 @@ release: "1"
 contents:
   - src: "./bin/pocket-manager"
     dst: "/usr/local/bin/pocket-manager"
-  - src: "./build/appicon.png"
+  - src: "./frontend/public/pocket-manager-icon.png"
     dst: "/usr/share/icons/hicolor/128x128/apps/pocket-manager.png"
   - src: "./build/linux/pocket-manager.desktop"
     dst: "/usr/share/applications/pocket-manager.desktop"

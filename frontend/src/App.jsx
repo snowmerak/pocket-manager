@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react"
-import { Archive, Box, ChartNoAxesColumn, Cpu, LogOut, MessageSquare, Monitor, Moon, Settings as SettingsIcon, Sun } from "lucide-react"
+import { Archive, Box, ChartNoAxesColumn, LogOut, MessageSquare, Monitor, Moon, Settings as SettingsIcon, Sun } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Devices, DeviceStatus } from "./Devices"
 import { Models } from "./Models"
@@ -67,7 +67,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div className="brand"><span className="brand-icon"><Cpu size={19} aria-hidden="true" /></span>{appName}</div>
+        <div className="brand"><img className="brand-icon" src="/pocket-manager-icon.png" alt="" />{appName}</div>
         <div className="header-actions">
           <div className="connection-indicator" role="status">
             <span className={device ? "connection-dot connected" : "connection-dot"} aria-hidden="true" />

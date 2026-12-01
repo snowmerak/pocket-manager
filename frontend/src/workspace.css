@@ -29,13 +29,8 @@ button:not(:disabled) { cursor: pointer; }
 
 .brand { display: flex; flex: none; align-items: center; gap: 9px; font-size: 17px; font-weight: 670; white-space: nowrap; }
 .brand-icon {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  background: var(--primary-fill);
-  color: var(--primary-foreground);
+  width: 32px;
+  height: 32px;
 }
 
 .header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-width: 0; }
