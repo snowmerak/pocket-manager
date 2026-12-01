@@ -16,11 +16,12 @@ import (
 )
 
 type TiinyDevice struct {
-	ID        string   `json:"id"`
-	Name      string   `json:"name"`
-	Addresses []string `json:"addresses"`
-	Transport string   `json:"transport"`
-	Version   string   `json:"version"`
+	ID              string   `json:"id"`
+	Name            string   `json:"name"`
+	Addresses       []string `json:"addresses"`
+	Transport       string   `json:"transport"`
+	Version         string   `json:"version"`
+	APIKeyAvailable bool     `json:"apiKeyAvailable"`
 }
 
 func tiinyCLI() (string, error) {

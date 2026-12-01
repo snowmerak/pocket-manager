@@ -1,8 +1,8 @@
 import { useState } from "react"
-import { ArrowRight, Cable, LoaderCircle, Monitor, Plug, Power, RefreshCw, RotateCw, Search, Wifi } from "lucide-react"
+import { ArrowRight, Cable, Copy, KeyRound, LoaderCircle, Monitor, Plug, Power, RefreshCw, RotateCw, Search, Wifi } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { StorageOverview } from "./StorageOverview"
 import { Meter, Notice, Segmented, errorMessage, tiiny, useTiinyQuery } from "./shared"
@@ -175,6 +175,7 @@ export function DeviceStatus({ device, active, onPowerAccepted }) {
             <div><dt>장치 ID</dt><dd>{device.id}</dd></div>
             <div><dt>서비스 버전</dt><dd>{device.version || "—"}</dd></div>
             <div><dt>상태</dt><dd><Badge variant="secondary">연결됨</Badge></dd></div>
+            {active && device.apiKeyAvailable && <div><dt>API 키</dt><dd><DeviceAPIKey /></dd></div>}
           </dl>
           <DevicePower device={device} power={power} onAccepted={onPowerAccepted} />
         </section>
@@ -199,6 +200,52 @@ export function DeviceStatus({ device, active, onPowerAccepted }) {
           )}
         </section>
       </div>
+    </>
+  )
+}
+
+function DeviceAPIKey() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+        <KeyRound data-icon="inline-start" />API 키 보기
+      </DialogTrigger>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>장치 API 키</DialogTitle>
+          <DialogDescription>이 키로 Tiiny API에 연결할 수 있습니다.</DialogDescription>
+        </DialogHeader>
+        {open && <DeviceAPIKeyValue />}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function DeviceAPIKeyValue() {
+  const { data: apiKey, error, refresh } = useTiinyQuery(tiiny.RevealAPIKey, true)
+  const [copyStatus, setCopyStatus] = useState("")
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(apiKey)
+      setCopyStatus("API 키를 복사했습니다.")
+    } catch {
+      setCopyStatus("자동으로 복사하지 못했습니다. 키를 선택해 복사하세요.")
+    }
+  }
+
+  return (
+    <>
+      {error ? <Notice action={refresh}>{error}</Notice> : apiKey ? (
+        <Input aria-label="장치 API 키 값" className="font-mono" readOnly value={apiKey} onFocus={(event) => event.currentTarget.select()} />
+      ) : <p className="quiet" role="status">API 키를 불러오는 중입니다.</p>}
+      {copyStatus && <p className="quiet" role="status">{copyStatus}</p>}
+      <DialogFooter>
+        <DialogClose render={<Button variant="outline" />}>닫기</DialogClose>
+        <Button onClick={copy} disabled={!apiKey}><Copy data-icon="inline-start" />복사</Button>
+      </DialogFooter>
     </>
   )
 }

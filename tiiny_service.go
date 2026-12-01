@@ -18,10 +18,11 @@ type TiinyConnection struct {
 }
 
 type tiinySession struct {
-	client    tiinyClient
-	ctx       context.Context
-	close     context.CancelFunc
-	generated map[string]*generatedMedia
+	client          tiinyClient
+	ctx             context.Context
+	close           context.CancelFunc
+	generated       map[string]*generatedMedia
+	apiKeyAvailable bool
 }
 
 type TiinyService struct {
@@ -66,7 +67,12 @@ func (s *TiinyService) Connect(ctx context.Context, input TiinyConnection) (Tiin
 		if err != nil {
 			return TiinyDevice{}, err
 		}
-		client.key = firstText(payloadObject(reply), "auth_key", "api_key", "auth_token", "token")
+		login := payloadObject(reply)
+		client.key = firstText(login, "auth_key", "api_key")
+		device.APIKeyAvailable = client.key != ""
+		if client.key == "" {
+			client.key = firstText(login, "auth_token", "token")
+		}
 		if client.key == "" {
 			return TiinyDevice{}, errors.New("로그인 응답에서 인증 키를 찾을 수 없습니다. TiinyOS의 API 키로 연결하세요.")
 		}
@@ -83,9 +89,21 @@ func (s *TiinyService) Connect(ctx context.Context, input TiinyConnection) (Tiin
 	if s.session != nil {
 		s.session.close()
 	}
-	s.session = &tiinySession{client: client, ctx: sessionContext, close: closeSession}
+	s.session = &tiinySession{client: client, ctx: sessionContext, close: closeSession, apiKeyAvailable: device.APIKeyAvailable}
 	s.mu.Unlock()
 	return device, nil
+}
+
+func (s *TiinyService) RevealAPIKey() (string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.session == nil {
+		return "", errors.New("먼저 Tiiny 장치를 연결하세요.")
+	}
+	if !s.session.apiKeyAvailable {
+		return "", errors.New("API 키를 발급받은 비밀번호 로그인 세션에서 키를 볼 수 있습니다.")
+	}
+	return s.session.client.key, nil
 }
 
 func (s *TiinyService) Disconnect() {

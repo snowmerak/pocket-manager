@@ -403,6 +403,13 @@ export class TiinyDevice {
              */
             this["version"] = "";
         }
+        if (!("apiKeyAvailable" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["apiKeyAvailable"] = false;
+        }
 
         Object.assign(this, $$source);
     }

@@ -170,6 +170,13 @@ export function PowerActions() {
 }
 
 /**
+ * @returns {$CancellablePromise<string>}
+ */
+export function RevealAPIKey() {
+    return $Call.ByID(2275636028);
+}
+
+/**
  * @returns {$CancellablePromise<$models.TiinyDevice[]>}
  */
 export function Scan() {
