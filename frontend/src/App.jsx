@@ -16,6 +16,8 @@ export default function App() {
   const [page, setPage] = useState("devices")
   const [device, setDevice] = useState(null)
   const [disconnecting, setDisconnecting] = useState(false)
+  const [lastAddress, setLastAddress] = useState("")
+  const [powerMessage, setPowerMessage] = useState("")
   const [error, setError] = useState("")
 
   async function disconnect() {
@@ -23,6 +25,7 @@ export default function App() {
     setError("")
     try {
       await tiiny.Disconnect()
+      setLastAddress(device.addresses[0])
       setDevice(null)
       setPage("devices")
     } catch (error) {
@@ -30,6 +33,20 @@ export default function App() {
     } finally {
       setDisconnecting(false)
     }
+  }
+
+  function onConnect(nextDevice) {
+    setPowerMessage("")
+    setDevice(nextDevice)
+  }
+
+  function onPowerAccepted(action) {
+    setLastAddress(device.addresses[0])
+    setPowerMessage(action === "restart"
+      ? "재시작 요청을 보냈습니다. 장치가 켜지면 다시 연결하세요."
+      : "종료 요청을 보냈습니다. 장치 표시등이 꺼질 때까지 전원을 유지하세요.")
+    setDevice(null)
+    setPage("devices")
   }
 
   return (
@@ -61,14 +78,15 @@ export default function App() {
       </aside>
       <main className="workspace">
         {error && <Notice>{error}</Notice>}
+        {powerMessage && <p className="operation-status" role="status">{powerMessage}</p>}
         {device ? (
           <>
-            <div hidden={page !== "devices"}><DeviceStatus device={device} active={page === "devices"} /></div>
+            <div hidden={page !== "devices"}><DeviceStatus device={device} active={page === "devices"} onPowerAccepted={onPowerAccepted} /></div>
             <div hidden={page !== "models"}><Models active={page === "models"} /></div>
             <div hidden={page !== "inference"}><Inference active={page === "inference"} /></div>
           </>
         ) : page === "devices" ? (
-          <Devices onConnect={setDevice} />
+          <Devices onConnect={onConnect} initialAddress={lastAddress} />
         ) : (
           <>
             <h1>{pages.find(({ id }) => page === id).name}</h1>

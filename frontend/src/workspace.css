@@ -156,6 +156,9 @@ input[data-slot="input"], textarea[data-slot="textarea"] { background: var(--car
 .info-list > div { display: grid; grid-template-columns: minmax(70px, 1fr) minmax(0, 1.65fr); gap: 8px; padding: 9px 14px; border-top: 1px solid var(--border); font-size: 13px; }
 .info-list dt { color: var(--muted-foreground); }
 .info-list dd { overflow-wrap: anywhere; }
+.device-power { display: grid; gap: 8px; border-top: 1px solid var(--border); }
+.device-power .notice { margin-bottom: 0; }
+.tasks-table td { overflow-wrap: anywhere; }
 
 .model-toolbar, .ocr-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 .search-input { position: relative; display: block; flex: 1 1 210px; max-width: 420px; }

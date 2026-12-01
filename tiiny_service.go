@@ -92,7 +92,10 @@ func (s *TiinyService) Connect(ctx context.Context, input TiinyConnection) (Tiin
 func (s *TiinyService) Disconnect() {
 	s.connection.Lock()
 	defer s.connection.Unlock()
+	s.closeSession()
+}
 
+func (s *TiinyService) closeSession() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.session != nil {

@@ -125,7 +125,8 @@ func TestDeviceStatusUsesOccupantsAndStorage(t *testing.T) {
 			fmt.Fprint(w, `{"devices":[{"util_percent":37.5,"mem_used_mb":18,"mem_total_mb":48}],
 				"cpu":{"total_percent":18.5},"memory":{"usage_percent":11.5},
 				"occupants":[{"app_id":"API","activate_model":[{"model_name":"demo/chat",
-					"active_request_count":1,"active_tasks":[{"task_type":"inference","modality":"chat"}]}]}]}`)
+					"active_request_count":3,"active_tasks":[{"task_type":"API","app_id":"API",
+						"modality":"chat","started_at":1796115586.5}]}]}]}`)
 		case "/api/v1/sys/storage":
 			fmt.Fprint(w, `{"data":{"total_bytes":1000,"used_bytes":470,"remaining_bytes":530}}`)
 		default:
@@ -158,8 +159,9 @@ func TestDeviceStatusUsesOccupantsAndStorage(t *testing.T) {
 			t.Errorf("%s did not decode to %v", metric.name, metric.want)
 		}
 	}
-	if !status.TasksAvailable || status.TasksError != "" || len(status.Tasks) != 1 ||
-		status.Tasks[0] != (TiinyTask{Name: "API · chat", Model: "demo/chat"}) {
+	if !status.TasksAvailable || status.TasksError != "" || len(status.Tasks) != 2 ||
+		status.Tasks[0] != (TiinyTask{Name: "API · chat", Model: "demo/chat", Count: 1, StartedAt: "2026-12-01T08:59:46.5Z"}) ||
+		status.Tasks[1] != (TiinyTask{Name: "API", Model: "demo/chat", Count: 2}) {
 		t.Errorf("Unexpected task list: %+v", status)
 	}
 }

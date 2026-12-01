@@ -915,6 +915,41 @@ export class TiinyOCRResult {
     }
 }
 
+export class TiinyPowerActions {
+    /**
+     * Creates a new TiinyPowerActions instance.
+     * @param {Partial<TiinyPowerActions>} [$$source = {}] - The source object to create the TiinyPowerActions.
+     */
+    constructor($$source = {}) {
+        if (!("restart" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["restart"] = false;
+        }
+        if (!("shutdown" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["shutdown"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyPowerActions instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyPowerActions}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyPowerActions(/** @type {Partial<TiinyPowerActions>} */($$parsedSource));
+    }
+}
+
 export class TiinyStatus {
     /**
      * Creates a new TiinyStatus instance.
@@ -991,6 +1026,20 @@ export class TiinyTask {
              * @type {string}
              */
             this["model"] = "";
+        }
+        if (!("startedAt" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["startedAt"] = "";
+        }
+        if (!("count" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["count"] = 0;
         }
 
         Object.assign(this, $$source);

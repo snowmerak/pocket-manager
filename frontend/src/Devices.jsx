@@ -1,18 +1,20 @@
 import { useState } from "react"
-import { ArrowRight, Cable, LoaderCircle, Monitor, Plug, RefreshCw, Search, Wifi } from "lucide-react"
+import { ArrowRight, Cable, LoaderCircle, Monitor, Plug, Power, RefreshCw, RotateCw, Search, Wifi } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Meter, Notice, Segmented, errorMessage, tiiny, useTiinyQuery } from "./shared"
 
 const authOptions = [["key", "API 키"], ["password", "비밀번호"]]
 const usageMetrics = [["npu", "NPU"], ["npuMemory", "NPU 메모리"], ["cpu", "CPU"], ["ram", "RAM"], ["disk", "디스크"]]
+const taskTime = new Intl.DateTimeFormat("ko-KR", { dateStyle: "short", timeStyle: "medium" })
 
-export function Devices({ onConnect }) {
+export function Devices({ onConnect, initialAddress = "" }) {
   const [devices, setDevices] = useState([])
   const [scanState, setScanState] = useState("idle")
   const [scanError, setScanError] = useState("")
-  const [address, setAddress] = useState("")
+  const [address, setAddress] = useState(initialAddress)
   const [method, setMethod] = useState("key")
   const [connecting, setConnecting] = useState(false)
   const [connectError, setConnectError] = useState("")
@@ -128,17 +130,25 @@ function DeviceRow({ device, onSelect, connecting }) {
   )
 }
 
-export function DeviceStatus({ device, active }) {
+export function DeviceStatus({ device, active, onPowerAccepted }) {
   const status = useTiinyQuery(tiiny.Status, active, 4000)
-  const tasks = status.data?.tasks ?? []
+  const power = useTiinyQuery(tiiny.PowerActions, active, 8000)
+  const tasks = status.error ? [] : status.data?.tasks ?? []
+  const taskCount = tasks.reduce((total, task) => total + task.count, 0)
   const taskMessage = status.error ? "장치 상태를 불러올 수 없습니다."
     : !status.data ? "장치에서 작업을 불러오고 있습니다."
       : status.data.tasksAvailable ? "실행 중인 작업이 없습니다." : "장치에서 작업 목록을 제공하지 않습니다."
+
+  function refresh() {
+    void status.refresh()
+    void power.refresh()
+  }
+
   return (
     <>
       <div className="page-heading">
         <div><h1>장치</h1><p>{device.name}</p></div>
-        <Button variant="outline" onClick={status.refresh}><RefreshCw data-icon="inline-start" />새로고침</Button>
+        <Button variant="outline" onClick={refresh}><RefreshCw data-icon="inline-start" />새로고침</Button>
       </div>
       {status.error && <Notice action={status.refresh}>{status.error}</Notice>}
       <section className="surface metric-strip" aria-label="자원 사용률">
@@ -163,20 +173,95 @@ export function DeviceStatus({ device, active }) {
             <div><dt>서비스 버전</dt><dd>{device.version || "—"}</dd></div>
             <div><dt>상태</dt><dd><Badge variant="secondary">연결됨</Badge></dd></div>
           </dl>
+          <DevicePower device={device} power={power} onAccepted={onPowerAccepted} />
         </section>
         <section className="surface" aria-labelledby="tasks-title">
-          <div className="surface-heading"><h2 id="tasks-title">실행 중인 작업{status.data?.tasksAvailable ? ` (${tasks.length})` : ""}</h2></div>
-          {status.data?.tasksError ? <div className="surface-inset"><Notice action={status.refresh}>{status.data.tasksError}</Notice></div> : (
-            <div className="table-scroll"><table className="data-table">
-              <thead><tr><th>작업</th><th>모델 ID</th></tr></thead>
+          <div className="surface-heading"><h2 id="tasks-title">실행 중인 작업</h2>
+            {!status.error && status.data?.tasksAvailable && <Badge variant="secondary">{taskCount}건</Badge>}
+          </div>
+          {!status.error && status.data?.tasksError ? <div className="surface-inset"><Notice action={status.refresh}>{status.data.tasksError}</Notice></div> : (
+            <div className="table-scroll"><table className="data-table tasks-table">
+              <thead><tr><th>작업</th><th>모델 ID</th><th>시작 시각</th></tr></thead>
               <tbody>
-                {tasks.map((task, i) => <tr key={`${task.name}:${task.model}:${i}`}><td>{task.name || "—"}</td><td>{task.model || "—"}</td></tr>)}
-                {!tasks.length && <tr><td colSpan={2} className="table-empty">{taskMessage}</td></tr>}
+                {tasks.map((task, i) => (
+                  <tr key={`${task.name}:${task.model}:${task.startedAt}:${i}`}>
+                    <td>{task.name || "—"}{task.count > 1 && <small>동시 요청 {task.count}건</small>}</td>
+                    <td>{task.model || "—"}</td>
+                    <td>{formatTaskTime(task.startedAt)}</td>
+                  </tr>
+                ))}
+                {!tasks.length && <tr><td colSpan={3} className="table-empty">{taskMessage}</td></tr>}
               </tbody>
             </table></div>
           )}
         </section>
       </div>
     </>
+  )
+}
+
+function formatTaskTime(value) {
+  const timestamp = Date.parse(value)
+  if (!Number.isFinite(timestamp)) return "—"
+  return <time dateTime={value}>{taskTime.format(timestamp)}</time>
+}
+
+function DevicePower({ device, power, onAccepted }) {
+  const [action, setAction] = useState("")
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState("")
+  const label = action === "restart" ? "재시작" : "종료"
+  const canRestart = !power.error && power.data?.restart
+  const canShutdown = !power.error && power.data?.shutdown
+
+  function select(nextAction) {
+    setAction(nextAction)
+    setError("")
+  }
+
+  async function submit() {
+    if (!action || pending) return
+    setPending(true)
+    setError("")
+    try {
+      await tiiny.ChangePower(action)
+      onAccepted(action)
+    } catch (error) {
+      setError(errorMessage(error))
+      void power.refresh()
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <div className="surface-inset device-power">
+      <div className="toolbar-actions" role="group" aria-label="장치 전원">
+        <Button variant="outline" onClick={() => select("restart")} disabled={!canRestart || pending}>
+          <RotateCw data-icon="inline-start" />장치 재시작
+        </Button>
+        <Button variant="destructive" onClick={() => select("shutdown")} disabled={!canShutdown || pending}>
+          <Power data-icon="inline-start" />장치 종료
+        </Button>
+      </div>
+      {power.error && <Notice action={power.refresh}>{power.error}</Notice>}
+      {power.data && !power.error && !canRestart && !canShutdown && <p className="quiet">현재 장치에서 전원 제어를 사용할 수 없습니다.</p>}
+      <Dialog open={Boolean(action)} onOpenChange={(open) => { if (!open && !pending) select("") }}>
+        <DialogContent showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>장치 {label}</DialogTitle>
+            <DialogDescription>‘{device.name}’ 장치를 {label}하면 실행 중인 작업과 연결이 끊깁니다.</DialogDescription>
+          </DialogHeader>
+          {error && <Notice>{error}</Notice>}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => select("")} disabled={pending}>취소</Button>
+            <Button variant="destructive" onClick={submit} disabled={pending || (action === "restart" ? !canRestart : !canShutdown)}>
+              {pending && <LoaderCircle data-icon="inline-start" className="animate-spin" />}
+              {pending ? "요청 중" : label}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   )
 }

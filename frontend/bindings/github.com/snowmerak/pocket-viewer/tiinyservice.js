@@ -36,6 +36,14 @@ export function ChangeModel(id, action) {
 }
 
 /**
+ * @param {string} action
+ * @returns {$CancellablePromise<void>}
+ */
+export function ChangePower(action) {
+    return $Call.ByID(4038837023, action);
+}
+
+/**
  * @param {string} id
  * @param {string} model
  * @param {$models.TiinyMessage[]} messages
@@ -144,11 +152,20 @@ export function OCR(model, image, layout) {
 }
 
 /**
+ * @returns {$CancellablePromise<$models.TiinyPowerActions>}
+ */
+export function PowerActions() {
+    return $Call.ByID(2001648654).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType8($result);
+    }));
+}
+
+/**
  * @returns {$CancellablePromise<$models.TiinyDevice[]>}
  */
 export function Scan() {
     return $Call.ByID(2348099343).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType8($result);
+        return $$createType9($result);
     }));
 }
 
@@ -157,7 +174,7 @@ export function Scan() {
  */
 export function Status() {
     return $Call.ByID(3096376548).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType9($result);
+        return $$createType10($result);
     }));
 }
 
@@ -175,7 +192,7 @@ export function StopChat(id) {
  */
 export function SubmitVideo(request) {
     return $Call.ByID(913152329, request).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType10($result);
+        return $$createType11($result);
     }));
 }
 
@@ -192,7 +209,7 @@ export function Transcribe(request) {
  */
 export function VideoJobs() {
     return $Call.ByID(2645121137).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType11($result);
+        return $$createType12($result);
     }));
 }
 
@@ -205,7 +222,8 @@ const $$createType4 = $models.TiinyMediaOptions.createFrom;
 const $$createType5 = $models.TiinyModel.createFrom;
 const $$createType6 = $Create.Array($$createType5);
 const $$createType7 = $models.TiinyOCRResult.createFrom;
-const $$createType8 = $Create.Array($$createType1);
-const $$createType9 = $models.TiinyStatus.createFrom;
-const $$createType10 = $models.TiinyVideoJob.createFrom;
-const $$createType11 = $Create.Array($$createType10);
+const $$createType8 = $models.TiinyPowerActions.createFrom;
+const $$createType9 = $Create.Array($$createType1);
+const $$createType10 = $models.TiinyStatus.createFrom;
+const $$createType11 = $models.TiinyVideoJob.createFrom;
+const $$createType12 = $Create.Array($$createType11);

@@ -4,14 +4,16 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
+	"math"
 	"net/http"
 	"time"
 )
 
 type TiinyTask struct {
-	Name  string `json:"name"`
-	Model string `json:"model"`
+	Name      string `json:"name"`
+	Model     string `json:"model"`
+	StartedAt string `json:"startedAt"`
+	Count     int    `json:"count"`
 }
 
 type TiinyMetrics struct {
@@ -32,7 +34,7 @@ type TiinyStatus struct {
 func (c tiinyClient) serviceVersion(ctx context.Context) string {
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
-	raw, err := c.json(ctx, http.MethodGet, "/upgrade/api/v2/device", "", nil)
+	raw, err := c.json(ctx, http.MethodGet, tiinyDeviceUpgradePath, "", nil)
 	if err == nil {
 		return firstText(asObject(payloadObject(raw)["versions"]), "current")
 	}
@@ -100,8 +102,10 @@ func (c tiinyClient) status(ctx context.Context) (TiinyStatus, error) {
 	status.TasksAvailable = true
 	for _, row := range rows {
 		status.Tasks = append(status.Tasks, TiinyTask{
-			Name:  firstText(row, "task_name", "name", "source"),
-			Model: firstText(row, "model_id", "model"),
+			Name:      firstText(row, "task_name", "name", "source"),
+			Model:     firstText(row, "model_id", "model"),
+			StartedAt: taskStartedAt(row["started_at"]),
+			Count:     1,
 		})
 	}
 	return status, nil
@@ -149,8 +153,10 @@ func decodeOccupants(raw json.RawMessage) ([]TiinyTask, error) {
 			Name  string `json:"model_name"`
 			Count int    `json:"active_request_count"`
 			Tasks []struct {
-				Type     string `json:"task_type"`
-				Modality string `json:"modality"`
+				App       string          `json:"app_id"`
+				Type      string          `json:"task_type"`
+				Modality  string          `json:"modality"`
+				StartedAt json.RawMessage `json:"started_at"`
 			} `json:"active_tasks"`
 		} `json:"activate_model"`
 	}
@@ -165,18 +171,35 @@ func decodeOccupants(raw json.RawMessage) ([]TiinyTask, error) {
 				if kind == "" {
 					kind = task.Type
 				}
-				name := occupant.App
-				if name != "" && kind != "" {
+				name := task.App
+				if name == "" {
+					name = occupant.App
+				}
+				if name != "" && kind != "" && kind != name {
 					name += " · " + kind
 				} else if name == "" {
 					name = kind
 				}
-				tasks = append(tasks, TiinyTask{Name: name, Model: model.Name})
+				tasks = append(tasks, TiinyTask{
+					Name: name, Model: model.Name, StartedAt: taskStartedAt(task.StartedAt), Count: 1,
+				})
 			}
-			if len(model.Tasks) == 0 && model.Count > 0 {
-				tasks = append(tasks, TiinyTask{Name: fmt.Sprintf("%s (%d)", occupant.App, model.Count), Model: model.Name})
+			if remaining := model.Count - len(model.Tasks); remaining > 0 {
+				tasks = append(tasks, TiinyTask{Name: occupant.App, Model: model.Name, Count: remaining})
 			}
 		}
 	}
 	return tasks, nil
+}
+
+func taskStartedAt(raw json.RawMessage) string {
+	var seconds float64
+	if json.Unmarshal(raw, &seconds) == nil && seconds > 0 && seconds < 253402300800 {
+		whole, fraction := math.Modf(seconds)
+		return time.Unix(int64(whole), int64(fraction*1e9)).UTC().Format(time.RFC3339Nano)
+	}
+	if value, err := time.Parse(time.RFC3339Nano, asText(raw)); err == nil {
+		return value.UTC().Format(time.RFC3339Nano)
+	}
+	return ""
 }

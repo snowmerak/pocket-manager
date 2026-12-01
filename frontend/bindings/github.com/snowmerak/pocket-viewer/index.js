@@ -27,6 +27,7 @@ export {
     TiinyModel,
     TiinyOCRBox,
     TiinyOCRResult,
+    TiinyPowerActions,
     TiinyStatus,
     TiinyTask,
     TiinyVideoJob,
