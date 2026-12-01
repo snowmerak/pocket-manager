@@ -9,6 +9,7 @@ import (
 	"io"
 	"mime/multipart"
 	"net/http"
+	"net/url"
 	"path/filepath"
 	"strings"
 	"time"
@@ -154,6 +155,56 @@ func (s *TiinyService) Embed(ctx context.Context, model string, input []string) 
 const maxAudioUploadBytes = 12 << 20
 const maxGeneratedAudioBytes = 24 << 20
 
+type TiinySpeechOptions struct {
+	Speakers  []string `json:"speakers"`
+	Languages []string `json:"languages"`
+}
+
+func (s *TiinyService) SpeechOptions(ctx context.Context, model string) (TiinySpeechOptions, error) {
+	var options TiinySpeechOptions
+	if strings.TrimSpace(model) == "" {
+		return options, errors.New("로드된 TTS 모델을 선택하세요.")
+	}
+	client, ctx, done, err := s.operation(ctx, 12*time.Second)
+	if err != nil {
+		return options, err
+	}
+	defer done()
+	raw, err := client.json(ctx, http.MethodGet, "/v1/capabilities?model="+url.QueryEscape(model), "", nil)
+	if err != nil {
+		return options, err
+	}
+	fields := payloadObject(raw)
+	if fields == nil {
+		return options, errors.New("Tiiny TTS 모델의 음성 옵션을 읽을 수 없습니다.")
+	}
+	_ = json.Unmarshal(fields["supported_speakers"], &options.Speakers)
+	_ = json.Unmarshal(fields["supported_languages"], &options.Languages)
+	return options, nil
+}
+
+type TiinySpeechRequest struct {
+	Model    string `json:"model"`
+	Text     string `json:"text"`
+	Voice    string `json:"voice"`
+	Language string `json:"language"`
+	Instruct string `json:"instruct"`
+}
+
+func (s *TiinyService) SynthesizeSpeech(ctx context.Context, request TiinySpeechRequest) (string, error) {
+	model, text := strings.TrimSpace(request.Model), strings.TrimSpace(request.Text)
+	if model == "" || text == "" {
+		return "", errors.New("로드된 TTS 모델을 선택하고 읽을 문장을 입력하세요.")
+	}
+	payload := map[string]string{"model": model, "input": text}
+	for name, input := range map[string]string{"voice": request.Voice, "language": request.Language, "instruct": request.Instruct} {
+		if value := strings.TrimSpace(input); value != "" {
+			payload[name] = value
+		}
+	}
+	return s.generateSpeechWAV(ctx, speechMediaPath, payload)
+}
+
 type TiinyVoiceCloneRequest struct {
 	Model         string `json:"model"`
 	Text          string `json:"text"`
@@ -175,18 +226,23 @@ func (s *TiinyService) CloneVoice(ctx context.Context, request TiinyVoiceCloneRe
 	if !isWAV(audio) {
 		return "", errors.New("참조 음성을 WAV 파일로 선택하세요.")
 	}
+	payload := map[string]string{
+		"model": request.Model, "input": text, "ref_text": referenceText,
+		"ref_audio": base64.StdEncoding.EncodeToString(audio),
+	}
+	if language := strings.TrimSpace(request.Language); language != "" {
+		payload["language"] = language
+	}
+	return s.generateSpeechWAV(ctx, audioMediaPath, payload)
+}
+
+func (s *TiinyService) generateSpeechWAV(ctx context.Context, mediaPath string, payload map[string]string) (string, error) {
 	session, ctx, done, err := s.sessionOperation(ctx, 4*time.Minute)
 	if err != nil {
 		return "", err
 	}
 	defer done()
-	payload := map[string]string{
-		"model": request.Model, "input": text, "ref_text": referenceText,
-		"ref_audio": base64.StdEncoding.EncodeToString(audio), "response_format": "wav",
-	}
-	if language := strings.TrimSpace(request.Language); language != "" {
-		payload["language"] = language
-	}
+	payload["response_format"] = "wav"
 	response, err := session.client.request(ctx, http.MethodPost, "/v1/audio/speech", "", payload)
 	if err != nil {
 		return "", err
@@ -202,7 +258,7 @@ func (s *TiinyService) CloneVoice(ctx context.Context, request TiinyVoiceCloneRe
 	if len(wav) > maxGeneratedAudioBytes || !isWAV(wav) {
 		return "", errors.New("Tiiny가 재생할 수 있는 24MB 이하의 WAV 음성을 반환하지 않았습니다.")
 	}
-	return s.cacheGeneratedMedia(session, audioMediaPath, wav)
+	return s.cacheGeneratedMedia(session, mediaPath, wav)
 }
 
 type TiinyASRRequest struct {

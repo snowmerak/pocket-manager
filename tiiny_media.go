@@ -21,6 +21,7 @@ const videoJobsPath = "/v1/videos"
 const videoMediaPath = "/generated-video/"
 const imageMediaPath = "/generated-image/"
 const audioMediaPath = "/generated-audio/"
+const speechMediaPath = "/generated-speech/"
 
 type generatedMedia struct {
 	id   string
@@ -140,11 +141,10 @@ func (s *TiinyService) cacheGeneratedMedia(session *tiinySession, path string, c
 	if s.session != session {
 		return "", context.Canceled
 	}
-	if path == audioMediaPath {
-		session.audio = media
-	} else {
-		session.image = media
+	if session.generated == nil {
+		session.generated = make(map[string]*generatedMedia)
 	}
+	session.generated[path] = media
 	return path + media.id, nil
 }
 
@@ -286,11 +286,15 @@ func validateMediaRequest(model, prompt string, width, height, steps int) error 
 func (s *TiinyService) mediaAssets(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if id, ok := strings.CutPrefix(r.URL.Path, imageMediaPath); ok {
-			s.serveGeneratedMedia(w, r, id, "tiiny-image.png", "image/png")
+			s.serveGeneratedMedia(w, r, imageMediaPath, id, "tiiny-image.png", "image/png")
 			return
 		}
 		if id, ok := strings.CutPrefix(r.URL.Path, audioMediaPath); ok {
-			s.serveGeneratedMedia(w, r, id, "tiiny-voice.wav", "audio/wav")
+			s.serveGeneratedMedia(w, r, audioMediaPath, id, "tiiny-voice.wav", "audio/wav")
+			return
+		}
+		if id, ok := strings.CutPrefix(r.URL.Path, speechMediaPath); ok {
+			s.serveGeneratedMedia(w, r, speechMediaPath, id, "tiiny-speech.wav", "audio/wav")
 			return
 		}
 		id, ok := strings.CutPrefix(r.URL.Path, videoMediaPath)
@@ -345,7 +349,7 @@ func (s *TiinyService) mediaAssets(next http.Handler) http.Handler {
 	})
 }
 
-func (s *TiinyService) serveGeneratedMedia(w http.ResponseWriter, r *http.Request, id, filename, contentType string) {
+func (s *TiinyService) serveGeneratedMedia(w http.ResponseWriter, r *http.Request, path, id, filename, contentType string) {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		http.NotFound(w, r)
 		return
@@ -353,11 +357,7 @@ func (s *TiinyService) serveGeneratedMedia(w http.ResponseWriter, r *http.Reques
 	s.mu.Lock()
 	var media *generatedMedia
 	if s.session != nil {
-		if contentType == "audio/wav" {
-			media = s.session.audio
-		} else {
-			media = s.session.image
-		}
+		media = s.session.generated[path]
 	}
 	s.mu.Unlock()
 	if media == nil || media.id != id {

@@ -170,11 +170,21 @@ export function Scan() {
 }
 
 /**
+ * @param {string} model
+ * @returns {$CancellablePromise<$models.TiinySpeechOptions>}
+ */
+export function SpeechOptions(model) {
+    return $Call.ByID(3645330446, model).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType10($result);
+    }));
+}
+
+/**
  * @returns {$CancellablePromise<$models.TiinyStatus>}
  */
 export function Status() {
     return $Call.ByID(3096376548).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType10($result);
+        return $$createType11($result);
     }));
 }
 
@@ -192,8 +202,16 @@ export function StopChat(id) {
  */
 export function SubmitVideo(request) {
     return $Call.ByID(913152329, request).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType11($result);
+        return $$createType12($result);
     }));
+}
+
+/**
+ * @param {$models.TiinySpeechRequest} request
+ * @returns {$CancellablePromise<string>}
+ */
+export function SynthesizeSpeech(request) {
+    return $Call.ByID(3168871048, request);
 }
 
 /**
@@ -209,7 +227,7 @@ export function Transcribe(request) {
  */
 export function VideoJobs() {
     return $Call.ByID(2645121137).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType12($result);
+        return $$createType13($result);
     }));
 }
 
@@ -224,6 +242,7 @@ const $$createType6 = $Create.Array($$createType5);
 const $$createType7 = $models.TiinyOCRResult.createFrom;
 const $$createType8 = $models.TiinyPowerActions.createFrom;
 const $$createType9 = $Create.Array($$createType1);
-const $$createType10 = $models.TiinyStatus.createFrom;
-const $$createType11 = $models.TiinyVideoJob.createFrom;
-const $$createType12 = $Create.Array($$createType11);
+const $$createType10 = $models.TiinySpeechOptions.createFrom;
+const $$createType11 = $models.TiinyStatus.createFrom;
+const $$createType12 = $models.TiinyVideoJob.createFrom;
+const $$createType13 = $Create.Array($$createType12);

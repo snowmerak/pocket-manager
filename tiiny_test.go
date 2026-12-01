@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -25,33 +26,54 @@ func TestParseScanTable(t *testing.T) {
 }
 
 func TestCancelDownloadRechecksState(t *testing.T) {
-	tests := []struct {
-		name, downloaded, loaded, downloads string
-		wantDelete                          bool
+	const downloading = `{"data":[{"model_id":"example/chat","status":"downloading","progress":5.1}]}`
+	const paused = `{"data":[{"model_id":"example/chat","status":"download_stop","progress":5.1}]}`
+	const installed = `[{"model_id":"local-chat","fullname":"example/chat","status":"downloaded"}]`
+	for _, test := range []struct {
+		name, installed, loaded, before, after string
+		pauseStatus                            int
+		wantPause, wantDelete                  bool
 	}{
-		{"active", "[]", "[]", `[{"model_id":"example/chat","download_status":"downloading"}]`, true},
-		{"installed under alias", `[{"model_id":"local-chat","fullname":"example/chat"}]`, "[]", "[]", false},
-		{"loaded", "[]", `[{"model_id":"example/chat"}]`, "[]", false},
-		{"completed", "[]", "[]", `[{"model_id":"example/chat","download_status":"completed"}]`, false},
-		{"finalizing", "[]", "[]", `[{"model_id":"example/chat","download_status":"downloading","progress_percent":100}]`, false},
-		{"ambiguous progress", "[]", "[]", `[{"model_id":"example/chat","status":"in_progress","progress":65}]`, false},
-	}
-	for _, test := range tests {
+		{"active", "[]", "[]", downloading, paused, 200, true, true},
+		{"already paused", "[]", "[]", paused, paused, 0, false, true},
+		{"installed under alias", installed, "[]", downloading, "", 0, false, false},
+		{"loaded", "[]", installed, downloading, "", 0, false, false},
+		{"completed", "[]", "[]", `[{"model_id":"example/chat","status":"downloaded"}]`, "", 0, false, false},
+		{"already finishing", "[]", "[]", `[{"model_id":"example/chat","status":"downloading","progress":100}]`, "", 0, false, false},
+		{"failed", "[]", "[]", `[{"model_id":"example/chat","status":"error","progress":20}]`, "", 0, false, false},
+		{"ambiguous progress", "[]", "[]", `[{"model_id":"example/chat","status":"in_progress","progress":65}]`, "", 0, false, false},
+		{"completed during pause", "[]", "[]", downloading, installed, 200, true, false},
+		{"still active after pause", "[]", "[]", downloading, downloading, 200, true, false},
+		{"pause unavailable", "[]", "[]", downloading, paused, 404, true, false},
+	} {
 		t.Run(test.name, func(t *testing.T) {
-			deleted := make(chan string, 1)
+			var pausedOnce, deleted atomic.Bool
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				if r.Method == http.MethodDelete {
-					deleted <- r.Host + " " + r.URL.EscapedPath()
-					w.WriteHeader(http.StatusNoContent)
-					return
-				}
+				const path = modelsPath + "example%2Fchat"
 				switch {
-				case r.URL.Query().Get("including_downloading") == "true":
-					fmt.Fprint(w, test.downloads)
-				case r.URL.Path == modelsPath+"running":
+				case r.Method == http.MethodPost && r.URL.EscapedPath() == path+"/pause_download":
+					if r.Host != tiinyModelsHost || pausedOnce.Swap(true) || deleted.Load() {
+						t.Errorf("unexpected pause request: %s %s", r.Host, r.URL)
+					}
+					w.WriteHeader(test.pauseStatus)
+				case r.Method == http.MethodDelete && r.URL.EscapedPath() == path:
+					if r.Host != tiinyModelsHost || deleted.Swap(true) || (test.wantPause && !pausedOnce.Load()) {
+						t.Errorf("unexpected delete request: %s %s", r.Host, r.URL)
+					}
+					w.WriteHeader(http.StatusNoContent)
+				case r.Method == http.MethodGet && r.URL.Path == modelsPath+"running":
 					fmt.Fprint(w, test.loaded)
+				case r.Method == http.MethodGet && r.URL.Query().Get("including_downloading") == "false":
+					fmt.Fprint(w, test.installed)
+				case r.Method == http.MethodGet && r.URL.Query().Get("including_downloading") == "true":
+					if pausedOnce.Load() {
+						fmt.Fprint(w, test.after)
+					} else {
+						fmt.Fprint(w, test.before)
+					}
 				default:
-					fmt.Fprint(w, test.downloaded)
+					t.Errorf("unexpected request: %s %s", r.Method, r.URL)
+					http.NotFound(w, r)
 				}
 			}))
 			defer server.Close()
@@ -61,18 +83,74 @@ func TestCancelDownloadRechecksState(t *testing.T) {
 			}
 			client := tiinyClient{base: *base, http: server.Client()}
 			err = client.cancelDownload(context.Background(), "example/chat")
-			if (err == nil) != test.wantDelete {
-				t.Fatalf("Cancel result %v, want success %t", err, test.wantDelete)
+			if (err == nil) != test.wantDelete || deleted.Load() != test.wantDelete || pausedOnce.Load() != test.wantPause {
+				t.Fatalf("Cancel result %v, paused %t, deleted %t, expected pause %t and delete %t",
+					err, pausedOnce.Load(), deleted.Load(), test.wantPause, test.wantDelete)
 			}
-			select {
-			case endpoint := <-deleted:
-				if !test.wantDelete || endpoint != tiinyModelsHost+" "+modelsPath+"example%2Fchat" {
-					t.Fatalf("Unexpected DELETE: %s", endpoint)
+		})
+	}
+}
+
+func TestDownloadListingStates(t *testing.T) {
+	raw := `{"data":[
+		{"id":"installed","status":"downloaded","download_status":"downloading"},
+		{"id":"active","status":"downloading","progress":5.1},
+		{"id":"pending","status":"queued"},
+		{"id":"paused","status":"download_stop","progress":2.25},
+		{"id":"failed","status":"error","progress":0},
+		{"id":"finished","status":"downloading","progress":100}
+	]}`
+	models, err := decodeModels([]byte(raw), "downloads")
+	if err != nil || len(models) != 5 {
+		t.Fatalf("download list: %+v, %v", models, err)
+	}
+	labels := []string{"downloading", "queued", "paused", "failed", "finalizing"}
+	for i, label := range labels {
+		if models[i].DownloadState != label {
+			t.Errorf("%s download state: got %q, want %q", models[i].ID, models[i].DownloadState, label)
+		}
+	}
+	if models[0].Progress == nil || *models[0].Progress != 5.1 || models[1].Progress != nil {
+		t.Errorf("unexpected progress: active %+v, queued %+v", models[0], models[1])
+	}
+}
+
+func TestContinueDownloadChecksState(t *testing.T) {
+	for _, test := range []struct {
+		name, reported, wanted string
+		wantPost               bool
+	}{
+		{"resume paused", "download_stop", "paused", true},
+		{"retry failure", "error", "failed", true},
+		{"already resumed", "downloading", "paused", false},
+		{"already downloaded", "downloaded", "paused", false},
+		{"retry requires a failure", "download_stop", "failed", false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var posted atomic.Bool
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch {
+				case r.Method == http.MethodGet && r.URL.Path == modelsPath && r.URL.Query().Get("including_downloading") == "true":
+					fmt.Fprintf(w, `{"data":[{"model_id":"example/actual","fullname":"example/alias","status":%q,"progress":23.5}]}`, test.reported)
+				case r.Method == http.MethodPost && r.URL.EscapedPath() == modelsPath+"example%2Factual/download":
+					if r.Host != tiinyModelsHost || r.ContentLength != 0 || posted.Swap(true) {
+						t.Errorf("unexpected download request: %s %s", r.Host, r.URL)
+					}
+					w.WriteHeader(http.StatusNoContent)
+				default:
+					t.Errorf("unexpected request: %s %s", r.Method, r.URL)
+					http.NotFound(w, r)
 				}
-			default:
-				if test.wantDelete {
-					t.Fatal("Expected one DELETE")
-				}
+			}))
+			defer server.Close()
+			base, err := url.Parse(server.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+			client := tiinyClient{base: *base, http: server.Client()}
+			err = client.continueDownload(context.Background(), "example/alias", test.wanted)
+			if (err == nil) != test.wantPost || posted.Load() != test.wantPost {
+				t.Fatalf("resume/retry error = %v, posted = %t, want POST = %t", err, posted.Load(), test.wantPost)
 			}
 		})
 	}

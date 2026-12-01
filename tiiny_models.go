@@ -14,15 +14,16 @@ import (
 )
 
 type TiinyModel struct {
-	ID          string   `json:"id"`
-	Name        string   `json:"name"`
-	Type        string   `json:"type"`
-	Description string   `json:"description"`
-	Size        string   `json:"size"`
-	Progress    *float64 `json:"progress"`
-	Downloading bool     `json:"downloading"`
-	Loading     bool     `json:"loading"`
-	aliases     []string
+	ID            string   `json:"id"`
+	Name          string   `json:"name"`
+	Type          string   `json:"type"`
+	Description   string   `json:"description"`
+	Size          string   `json:"size"`
+	Progress      *float64 `json:"progress"`
+	Downloading   bool     `json:"downloading"`
+	DownloadState string   `json:"downloadState"`
+	Loading       bool     `json:"loading"`
+	aliases       []string
 }
 
 func modelPath(id string) (string, error) {
@@ -39,7 +40,7 @@ func (c tiinyClient) listModels(ctx context.Context, scope string) ([]TiinyModel
 	case "store":
 		path = modelsPath + "online_models"
 	case "downloaded":
-		path = modelsPath
+		path = modelsPath + "?including_downloading=false"
 	case "loaded":
 		path = modelsPath + "running"
 	case "downloads":
@@ -68,7 +69,7 @@ func decodeModels(raw json.RawMessage, scope string) ([]TiinyModel, error) {
 		if err != nil {
 			return nil, err
 		}
-		if scope != "downloads" || model.Downloading {
+		if scope != "downloads" || model.DownloadState != "" {
 			models = append(models, model)
 		}
 	}
@@ -89,14 +90,18 @@ func decodeModel(row tiinyObject) (TiinyModel, error) {
 		download = asObject(row["download"])
 	}
 	model := TiinyModel{
-		ID:          id,
-		Name:        name,
-		Type:        firstText(row, "model_type", "type", "task", "pipeline_tag"),
-		Description: firstText(row, "description", "desc", "model_desc"),
-		Size:        firstText(row, "size_str", "size", "disk_size"),
-		Progress:    modelProgress(row, download),
-		Downloading: activeDownload(row, download),
+		ID:            id,
+		Name:          name,
+		Type:          firstText(row, "model_type", "type", "task", "pipeline_tag"),
+		Description:   firstText(row, "description", "desc", "model_desc"),
+		Size:          firstText(row, "size_str", "size", "disk_size"),
+		Progress:      modelProgress(row, download),
+		DownloadState: downloadState(row, download),
 	}
+	if model.DownloadState == "downloading" && model.Progress != nil && *model.Progress >= 100 {
+		model.DownloadState = "finalizing"
+	}
+	model.Downloading = model.DownloadState == "downloading" || model.DownloadState == "queued" || model.DownloadState == "finalizing"
 	if model.Size == "" {
 		model.Size = byteSize(row["total_size"], row["file_size"], row["size_bytes"], row["size"])
 	}
@@ -187,27 +192,35 @@ func decodeRunningModels(raw json.RawMessage) ([]TiinyModel, error) {
 	return models, nil
 }
 
-func activeDownload(row, download tiinyObject) bool {
-	// Only explicit in-progress states qualify for the cancel endpoint.
-	downloadStatuses := []string{
+func downloadState(row, download tiinyObject) string {
+	for source, status := range []string{
+		firstText(row, "status", "state"),
 		firstText(row, "download_status", "download_state"),
 		firstText(download, "status", "state"),
-	}
-	for _, status := range downloadStatuses {
-		switch strings.ToLower(strings.TrimSpace(status)) {
-		case "downloading", "download_in_progress", "in_progress":
-			return true
-		case "downloaded", "completed", "success", "finished", "failed", "cancelled", "canceled", "paused", "loaded":
-			return false
+	} {
+		switch strings.ToLower(status) {
+		case "queued", "download_queued", "waiting":
+			return "queued"
+		case "downloading", "download_in_progress":
+			return "downloading"
+		case "in_progress":
+			if source > 0 {
+				return "downloading"
+			}
+		case "download_stop", "paused", "download_paused":
+			return "paused"
+		case "error", "failed", "download_failed", "download_error":
+			return "failed"
+		case "finalizing":
+			return "finalizing"
+		case "downloaded", "completed", "success", "finished", "cancelled", "canceled", "loaded", "loading", "running", "stopped":
+			return ""
 		}
 	}
-	switch strings.ToLower(firstText(row, "status", "state")) {
-	case "downloading", "download_in_progress":
-		return true
-	case "downloaded", "completed", "finished", "success", "failed", "cancelled", "canceled", "paused", "loaded":
-		return false
+	if string(row["is_downloading"]) == "true" {
+		return "downloading"
 	}
-	return string(row["is_downloading"]) == "true"
+	return ""
 }
 
 func modelProgress(row, download tiinyObject) *float64 {
@@ -310,13 +323,15 @@ func (s *TiinyService) ChangeModel(ctx context.Context, id, action string) error
 		return err
 	}
 	defer done()
-	if action == "download" {
-		_, err := client.json(ctx, http.MethodPost, path+"/download", "", nil)
-		return err
-	}
 	s.modelChanges.Lock()
 	defer s.modelChanges.Unlock()
 	switch action {
+	case "download":
+		_, err = client.json(ctx, http.MethodPost, path+"/download", "", nil)
+	case "resume":
+		return client.continueDownload(ctx, id, "paused")
+	case "retry":
+		return client.continueDownload(ctx, id, "failed")
 	case "load":
 		_, err = client.json(ctx, http.MethodPost, path+"/start", "", nil)
 	case "unload":
@@ -344,6 +359,26 @@ func (s *TiinyService) ChangeModel(ctx context.Context, id, action string) error
 	return err
 }
 
+func (c tiinyClient) continueDownload(ctx context.Context, id, state string) error {
+	downloads, err := c.listModels(ctx, "downloads")
+	if err != nil {
+		return err
+	}
+	for _, model := range downloads {
+		if model.DownloadState != state || !model.matches(id) {
+			continue
+		}
+		path, err := modelPath(model.ID)
+		if err != nil {
+			return err
+		}
+		// Tiiny uses the same endpoint for a new download and a resume.
+		_, err = c.json(ctx, http.MethodPost, path+"/download", tiinyModelsHost, nil)
+		return err
+	}
+	return errors.New("다운로드 상태가 변경됐습니다. 목록을 새로고침하세요.")
+}
+
 func (s *TiinyService) CancelDownload(ctx context.Context, id string) error {
 	client, ctx, done, err := s.operation(ctx, 20*time.Second)
 	if err != nil {
@@ -357,37 +392,60 @@ func (s *TiinyService) CancelDownload(ctx context.Context, id string) error {
 }
 
 func (c tiinyClient) cancelDownload(ctx context.Context, id string) error {
-	path, err := modelPath(id)
+	if _, err := modelPath(id); err != nil {
+		return err
+	}
+	model, err := c.cancellableDownload(ctx, id)
 	if err != nil {
 		return err
 	}
+	path, err := modelPath(model.ID)
+	if err != nil {
+		return err
+	}
+	if model.DownloadState != "paused" {
+		if _, err := c.json(ctx, http.MethodPost, path+"/pause_download", tiinyModelsHost, nil); err != nil {
+			return fmt.Errorf("Tiiny 다운로드를 일시 정지할 수 없습니다. %w", err)
+		}
+	}
+
+	// DELETE is shared with model removal. Confirm that the same download
+	// is paused and still partial after asking the device to stop it.
+	stopped, err := c.cancellableDownload(ctx, model.ID)
+	if err != nil {
+		return err
+	}
+	if stopped.ID != model.ID || stopped.DownloadState != "paused" {
+		return errors.New("장치에서 다운로드가 멈췄는지 확인할 수 없습니다. 목록을 새로고침하세요.")
+	}
+	_, err = c.json(ctx, http.MethodDelete, path, tiinyModelsHost, nil)
+	return err
+}
+
+func (c tiinyClient) cancellableDownload(ctx context.Context, id string) (TiinyModel, error) {
 	for _, scope := range []string{"downloaded", "loaded"} {
 		models, err := c.listModels(ctx, scope)
 		if err != nil {
-			return err
+			return TiinyModel{}, err
 		}
 		if includesModel(models, id) {
-			return errors.New("이미 저장됐거나 로드된 모델입니다. 목록을 새로고침하세요.")
+			return TiinyModel{}, errors.New("이미 저장됐거나 로드된 모델입니다. 목록을 새로고침하세요.")
 		}
 	}
-	active, err := c.listModels(ctx, "downloads")
+	downloads, err := c.listModels(ctx, "downloads")
 	if err != nil {
-		return err
+		return TiinyModel{}, err
 	}
-	cancellable := false
-	for _, model := range active {
-		if model.matches(id) && (model.Progress == nil || *model.Progress < 100) {
-			cancellable = true
-			break
+	for _, model := range downloads {
+		if !model.matches(id) || (model.Progress != nil && *model.Progress >= 100) {
+			continue
+		}
+		switch model.DownloadState {
+		case "downloading", "queued", "paused":
+			return model, nil
 		}
 	}
-	if !cancellable {
-		return errors.New("진행 중인 다운로드를 확인할 수 없습니다. 목록을 새로고침하세요.")
-	}
-	// Firmware documents the same DELETE route for cancel and delete. The
-	// state checks above are best-effort because the device owns completion.
-	_, err = c.json(ctx, http.MethodDelete, path, tiinyModelsHost, nil)
-	return err
+	return TiinyModel{}, errors.New("취소할 수 있는 다운로드를 확인할 수 없습니다. 목록을 새로고침하세요.")
 }
 
 func includesModel(models []TiinyModel, id string) bool {

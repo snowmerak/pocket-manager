@@ -161,6 +161,15 @@ input[data-slot="input"], textarea[data-slot="textarea"] { background: var(--car
 .tasks-table td { overflow-wrap: anywhere; }
 
 .model-toolbar, .ocr-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.model-filters { display: flex; flex: 1 1 360px; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.model-type-positioner { z-index: 20; }
+.model-type-popup { width: min(254px, calc(100vw - 24px)); padding: 5px; border: 1px solid var(--border); border-radius: 9px; background: var(--popover); color: var(--popover-foreground); box-shadow: 0 6px 22px #0002; }
+.model-type-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 4px 4px 8px; font-size: 13px; font-weight: 600; }
+.model-type-options { max-height: min(17rem, 45vh); overflow-y: auto; }
+.model-type-option { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 5px 8px; border-radius: 5px; font-size: 13px; cursor: pointer; }
+.model-type-option:hover, .model-type-option:focus-within { background: var(--muted); }
+.model-type-option input { width: 15px; height: 15px; flex: none; accent-color: var(--primary); }
+.model-type-option span { min-width: 0; overflow-wrap: anywhere; }
 .search-input { position: relative; display: block; flex: 1 1 210px; max-width: 420px; }
 .search-input svg { position: absolute; top: 50%; left: 9px; transform: translateY(-50%); color: var(--muted-foreground); pointer-events: none; }
 .search-input input { padding-left: 31px; }
@@ -169,11 +178,8 @@ input[data-slot="input"], textarea[data-slot="textarea"] { background: var(--car
 .model-table th:last-child { border-top-right-radius: 9px; }
 .model-name { font-weight: 620; text-align: left; overflow-wrap: anywhere; }
 .model-name:hover { color: var(--primary); text-decoration: underline; }
-.downloads-surface { margin-top: 15px; }
-.download-row { border-top: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 12px 15px; }
-.download-details { flex: 1; min-width: 0; }
-.download-details > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.download-details strong { overflow-wrap: anywhere; font-size: 13px; }
+.download-table td { overflow-wrap: anywhere; }
+.download-progress { display: grid; gap: 5px; min-width: 60px; font-variant-numeric: tabular-nums; }
 .details-list { border-bottom: 1px solid var(--border); }
 .model-description { white-space: pre-wrap; overflow-wrap: anywhere; }
 

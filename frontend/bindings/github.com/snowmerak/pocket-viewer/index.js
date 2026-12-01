@@ -28,6 +28,8 @@ export {
     TiinyOCRBox,
     TiinyOCRResult,
     TiinyPowerActions,
+    TiinySpeechOptions,
+    TiinySpeechRequest,
     TiinyStatus,
     TiinyTask,
     TiinyVideoJob,

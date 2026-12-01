@@ -1,5 +1,6 @@
 import { useState } from "react"
-import { ArrowDownToLine, CirclePlus, LoaderCircle, RefreshCw, Search, X } from "lucide-react"
+import { Popover } from "@base-ui/react/popover"
+import { ArrowDownToLine, ChevronDown, CirclePlus, LoaderCircle, Play, RefreshCw, Search, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -7,13 +8,25 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Meter, Notice, Segmented, errorMessage, tiiny, useTiinyQuery } from "./shared"
 
-const scopes = [["store", "스토어"], ["downloaded", "다운로드됨"], ["loaded", "로드됨"]]
+const scopes = [["store", "스토어"], ["downloads", "다운로드"], ["downloaded", "다운로드됨"], ["loaded", "로드됨"]]
 const fetchStore = () => tiiny.Models("store")
 const fetchDownloaded = () => tiiny.Models("downloaded")
 export const fetchLoaded = () => tiiny.Models("loaded")
 const fetchDownloads = () => tiiny.Models("downloads")
+const downloadStateLabels = {
+  queued: "대기 중",
+  downloading: "다운로드 중",
+  finalizing: "완료 처리 중",
+  paused: "일시 정지",
+  failed: "실패",
+}
+const cancellableStates = new Set(["queued", "downloading", "paused"])
+const downloadRecoveryActions = { paused: "resume", failed: "retry" }
+const progressFormat = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 })
 const modelCommands = {
   download: ["다운로드", "다운로드를 요청했습니다."],
+  resume: ["이어받기", "다운로드 이어받기를 요청했습니다."],
+  retry: ["다시 시도", "다운로드를 다시 요청했습니다."],
   load: ["로드", "모델 로드를 요청했습니다."],
   unload: ["언로드", "모델 언로드를 요청했습니다."],
   delete: ["삭제", "모델 삭제를 요청했습니다."],
@@ -23,6 +36,7 @@ const modelCommands = {
 export function Models({ active }) {
   const [scope, setScope] = useState("store")
   const [search, setSearch] = useState("")
+  const [typeFilters, setTypeFilters] = useState({})
   const [pending, setPending] = useState({})
   const [confirm, setConfirm] = useState(null)
   const [details, setDetails] = useState(null)
@@ -32,16 +46,32 @@ export function Models({ active }) {
   const downloaded = useTiinyQuery(fetchDownloaded, active, 8000)
   const loaded = useTiinyQuery(fetchLoaded, active, 8000)
   const downloads = useTiinyQuery(fetchDownloads, active, 3000)
-  const catalog = { store, downloaded, loaded }[scope]
+  const catalog = { store, downloads, downloaded, loaded }[scope]
   const installedByID = new Map(downloaded.data?.map((model) => [model.id, model]))
   const loadedByID = new Map(loaded.data?.map((model) => [model.id, model]))
-  const downloadingIDs = new Set(downloads.data?.map((model) => model.id))
+  const downloadsByID = new Map(downloads.data?.map((model) => [model.id, model]))
+  const catalogModels = catalog.data ?? []
+  const selectedTypes = typeFilters[scope] ?? []
+  const typeOptions = [...new Set([...selectedTypes, ...catalogModels.map(({ type }) => type || "")])]
+    .sort((left, right) => left.localeCompare(right))
   const searchTerm = search.trim().toLocaleLowerCase()
-  const models = (catalog.data ?? []).filter((model) =>
+  const hasFilters = Boolean(searchTerm || selectedTypes.length)
+  const models = catalogModels.filter((model) =>
+    (selectedTypes.length === 0 || selectedTypes.includes(model.type || "")) &&
     [model.name, model.id, model.type].some((item) => item?.toLocaleLowerCase().includes(searchTerm)),
   )
   const refresh = async () => {
     await Promise.all([downloaded.refresh(), loaded.refresh(), downloads.refresh(), ...(scope === "store" ? [store.refresh()] : [])])
+  }
+
+  function modelBusy(id) {
+    return Object.keys(modelCommands).some((action) => pending[`${action}:${id}`])
+  }
+
+  function canCancel(id) {
+    const task = downloadsByID.get(id)
+    return !downloads.error && !modelBusy(id) && cancellableStates.has(task?.downloadState) &&
+      (task.progress == null || task.progress < 100)
   }
 
   async function act(model, action) {
@@ -82,13 +112,24 @@ export function Models({ active }) {
         </div>
       </div>
       <div className="model-toolbar">
-        <label className="search-input"><Search size={17} aria-hidden="true" /><Input aria-label="모델 검색" placeholder="모델 검색" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-        <Segmented label="모델 목록" options={scopes} value={scope} onChange={setScope} />
+        <div className="model-filters">
+          <label className="search-input"><Search size={17} aria-hidden="true" /><Input aria-label="모델 검색" placeholder="모델 검색" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+          {scope !== "loaded" && typeOptions.length > 0 && (
+            <ModelTypeFilter key={scope} options={typeOptions} selected={selectedTypes}
+              onChange={(types) => setTypeFilters((current) => ({ ...current, [scope]: types }))} />
+          )}
+        </div>
+        <Segmented label="모델 목록" options={scopes.map(([id, label]) => [
+          id, id === "downloads" && downloads.data?.length ? `${label} (${downloads.data.length})` : label,
+        ])} value={scope} onChange={setScope} />
       </div>
       {feedback?.error && <Notice>{feedback.error}</Notice>}
       {feedback?.text && <p className="operation-status" role="status">{feedback.text}</p>}
       {catalog.error && <Notice action={catalog.refresh}>{catalog.error}</Notice>}
-      <section className="surface" aria-label="모델 목록">
+      {scope === "downloads" ? (
+        <DownloadList models={models} query={downloads} hasFilters={hasFilters} canCancel={canCancel}
+          modelBusy={modelBusy} onAction={requestAction} />
+      ) : <section className="surface" aria-label="모델 목록">
         <div className="table-scroll">
           <table className="data-table model-table">
             <thead><tr><th>모델</th><th>유형</th><th>크기</th><th>상태</th><th>작업</th></tr></thead>
@@ -99,19 +140,20 @@ export function Models({ active }) {
                 const isLoaded = running && !isLoading
                 const installed = installedByID.get(model.id)
                 const isInstalled = scope === "downloaded" || running || installed
-                const isDownloading = model.downloading || downloadingIDs.has(model.id)
-                const actions = isLoading || isDownloading ? [] : isLoaded ? ["unload"] : isInstalled ? ["load", "delete"] : ["download"]
-                const modelBusy = Object.keys(modelCommands).some((action) => pending[`${action}:${model.id}`])
+                const task = downloadsByID.get(model.id)
+                const isDownloading = model.downloading || task?.downloading
+                const recover = downloadRecoveryActions[task?.downloadState]
+                const actions = isLoading || isDownloading ? [] : isLoaded ? ["unload"] : isInstalled ? ["load", "delete"] : [recover || "download"]
                 return (
                   <tr key={model.id}>
                     <td><button type="button" className="model-name" onClick={() => setDetails(model)}>{model.name}</button><small>{model.id}</small></td>
                     <td>{model.type || "—"}</td>
                     <td className="nowrap">{model.size || installed?.size || "—"}</td>
-                    <td><Badge variant={isLoaded ? "secondary" : "outline"}>{isLoading ? "로드 중" : isLoaded ? "로드됨" : isDownloading ? "다운로드 중" : isInstalled ? "다운로드됨" : "미다운로드"}</Badge></td>
+                    <td><Badge variant={isLoaded ? "secondary" : "outline"}>{isLoading ? "로드 중" : isLoaded ? "로드됨" : isInstalled ? "다운로드됨" : downloadStateLabels[task?.downloadState || model.downloadState] || "미다운로드"}</Badge></td>
                     <td>
                       <div className="row-actions">
                         {actions.map((action) => (
-                          <Button key={action} variant={action === "delete" ? "ghost" : "outline"} size="sm" disabled={modelBusy} onClick={() => requestAction(model, action)}>
+                          <Button key={action} variant={action === "delete" ? "ghost" : "outline"} size="sm" disabled={modelBusy(model.id) || (action === recover && !!downloads.error)} onClick={() => requestAction(model, action)}>
                             {pending[`${action}:${model.id}`] ? <LoaderCircle data-icon="inline-start" className="animate-spin" /> : action === "download" && <ArrowDownToLine data-icon="inline-start" />}
                             {modelCommands[action][0]}
                           </Button>
@@ -122,39 +164,24 @@ export function Models({ active }) {
                   </tr>
                 )
               })}
-              {models.length === 0 && <tr><td className="table-empty" colSpan={5}>{catalog.loading && !catalog.data ? "모델을 불러오고 있습니다." : catalog.error ? "모델 목록을 불러올 수 없습니다." : searchTerm ? "검색과 일치하는 모델이 없습니다." : "표시할 모델이 없습니다."}</td></tr>}
+              {models.length === 0 && <tr><td className="table-empty" colSpan={5}>{catalog.loading && !catalog.data ? "모델을 불러오고 있습니다." : catalog.error ? "모델 목록을 불러올 수 없습니다." : hasFilters ? "조건에 맞는 모델이 없습니다." : "표시할 모델이 없습니다."}</td></tr>}
             </tbody>
           </table>
         </div>
-      </section>
-      <section className="surface downloads-surface" aria-labelledby="downloads-title">
-        <div className="surface-heading"><h2 id="downloads-title">다운로드{downloads.data?.length ? ` (${downloads.data.length})` : ""}</h2></div>
-        {downloads.error && <div className="surface-inset"><Notice action={downloads.refresh}>{downloads.error}</Notice></div>}
-        {downloads.data?.map((model) => (
-          <div key={model.id} className="download-row">
-            <div className="download-details">
-              <div><strong>{model.name}</strong><span className="quiet">{model.progress == null ? "다운로드 중" : `${Math.round(model.progress)}%`}</span></div>
-              <Meter label={`${model.name} 다운로드`} value={model.progress} />
-            </div>
-            <Button variant="outline" size="sm" disabled={pending[`cancel:${model.id}`] || !!downloads.error || model.progress >= 100} onClick={() => requestAction(model, "cancel")}><X data-icon="inline-start" />취소</Button>
-          </div>
-        ))}
-        {!downloads.data?.length && !downloads.error && <div className="surface-inset quiet">{downloads.loading && !downloads.data ? "다운로드 상태를 확인하고 있습니다." : "진행 중인 다운로드가 없습니다."}</div>}
-      </section>
-
+      </section>}
       <Dialog open={!!confirm} onOpenChange={(open) => !open && setConfirm(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{confirm?.action === "cancel" ? "다운로드 취소" : "모델 삭제"}</DialogTitle>
             <DialogDescription>
               {confirm?.action === "cancel"
-                ? `${confirm?.model.name} 다운로드를 취소합니다. 장치가 완료 상태로 전환하는 순간과 겹치면 다운로드한 파일이 삭제될 수 있습니다.`
+                ? `${confirm?.model.name} 다운로드를 취소하고 받은 부분 파일을 지웁니다.`
                 : `${confirm?.model.name}을 장치에서 삭제합니다. 다시 쓰려면 다운로드해야 합니다.`}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirm(null)}>돌아가기</Button>
-            <Button variant="destructive" onClick={() => {
+            <Button variant="destructive" disabled={confirm?.action === "cancel" && !canCancel(confirm.model.id)} onClick={() => {
               const { model, action } = confirm
               setConfirm(null)
               void act(model, action)
@@ -179,6 +206,83 @@ export function Models({ active }) {
         await refresh()
       }} />
     </>
+  )
+}
+
+function ModelTypeFilter({ options, selected, onChange }) {
+  return (
+    <Popover.Root>
+      <Popover.Trigger render={<Button variant="outline" />}>
+        {selected.length ? `유형 ${selected.length}개` : "전체 유형"}
+        <ChevronDown data-icon="inline-end" aria-hidden="true" />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner align="start" sideOffset={6} className="model-type-positioner">
+          <Popover.Popup className="model-type-popup">
+            <div className="model-type-heading">
+              <Popover.Title>모델 유형</Popover.Title>
+              <Button variant="ghost" size="sm" disabled={!selected.length} onClick={() => onChange([])}>선택 해제</Button>
+            </div>
+            <div className="model-type-options">
+              {options.map((type) => (
+                <label className="model-type-option" key={type}>
+                  <input type="checkbox" checked={selected.includes(type)} onChange={(event) => {
+                    onChange(event.target.checked ? [...selected, type] : selected.filter((value) => value !== type))
+                  }} />
+                  <span>{type || "유형 미지정"}</span>
+                </label>
+              ))}
+            </div>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  )
+}
+
+function DownloadList({ models, query, hasFilters, canCancel, modelBusy, onAction }) {
+  const emptyMessage = query.error ? "다운로드 목록을 불러올 수 없습니다."
+    : !query.data ? "다운로드 상태를 확인하고 있습니다."
+      : hasFilters ? "조건에 맞는 다운로드가 없습니다." : "진행 중이거나 중단된 다운로드가 없습니다."
+
+  return (
+    <section className="surface" aria-label="다운로드 작업">
+      <div className="table-scroll">
+        <table className="data-table download-table">
+          <thead><tr><th>모델</th><th>유형</th><th>상태</th><th>진행률</th><th>작업</th></tr></thead>
+          <tbody>
+            {models.map((model) => {
+              const recover = downloadRecoveryActions[model.downloadState]
+              const cancellable = cancellableStates.has(model.downloadState)
+              return <tr key={model.id}>
+                <td><strong>{model.name}</strong><small>{model.id}</small></td>
+                <td>{model.type || "—"}</td>
+                <td><Badge variant={model.downloading ? "secondary" : "outline"}>{downloadStateLabels[model.downloadState]}</Badge></td>
+                <td>
+                  <div className="download-progress">
+                    <span>{model.progress == null ? "—" : `${progressFormat.format(model.progress)}%`}</span>
+                    <Meter label={`${model.name} 다운로드`} value={model.progress} />
+                  </div>
+                </td>
+                <td>
+                  {recover || cancellable ? <div className="row-actions">
+                    {recover && <Button variant="outline" size="sm" aria-label={`${model.name} ${modelCommands[recover][0]}`}
+                      disabled={!!query.error || modelBusy(model.id)} onClick={() => onAction(model, recover)}>
+                      {(recover === "resume" ? <Play data-icon="inline-start" /> : <RefreshCw data-icon="inline-start" />)}
+                      {modelCommands[recover][0]}
+                    </Button>}
+                    {cancellable && <Button variant="outline" size="sm" aria-label={`${model.name} 다운로드 취소`} disabled={!canCancel(model.id)} onClick={() => onAction(model, "cancel")}>
+                      <X data-icon="inline-start" />취소
+                    </Button>}
+                  </div> : <span className="quiet">—</span>}
+                </td>
+              </tr>
+            })}
+            {!models.length && <tr><td colSpan={5} className="table-empty">{emptyMessage}</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </section>
   )
 }
 

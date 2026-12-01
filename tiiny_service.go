@@ -18,11 +18,10 @@ type TiinyConnection struct {
 }
 
 type tiinySession struct {
-	client tiinyClient
-	ctx    context.Context
-	close  context.CancelFunc
-	image  *generatedMedia
-	audio  *generatedMedia
+	client    tiinyClient
+	ctx       context.Context
+	close     context.CancelFunc
+	generated map[string]*generatedMedia
 }
 
 type TiinyService struct {

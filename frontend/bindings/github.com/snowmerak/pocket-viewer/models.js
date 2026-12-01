@@ -794,6 +794,13 @@ export class TiinyModel {
              */
             this["downloading"] = false;
         }
+        if (!("downloadState" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["downloadState"] = "";
+        }
         if (!("loading" in $$source)) {
             /**
              * @member
@@ -947,6 +954,105 @@ export class TiinyPowerActions {
     static createFrom($$source = {}) {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new TiinyPowerActions(/** @type {Partial<TiinyPowerActions>} */($$parsedSource));
+    }
+}
+
+export class TiinySpeechOptions {
+    /**
+     * Creates a new TiinySpeechOptions instance.
+     * @param {Partial<TiinySpeechOptions>} [$$source = {}] - The source object to create the TiinySpeechOptions.
+     */
+    constructor($$source = {}) {
+        if (!("speakers" in $$source)) {
+            /**
+             * @member
+             * @type {string[]}
+             */
+            this["speakers"] = [];
+        }
+        if (!("languages" in $$source)) {
+            /**
+             * @member
+             * @type {string[]}
+             */
+            this["languages"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinySpeechOptions instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinySpeechOptions}
+     */
+    static createFrom($$source = {}) {
+        const $$createField0_0 = $$createType2;
+        const $$createField1_0 = $$createType2;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("speakers" in $$parsedSource) {
+            $$parsedSource["speakers"] = $$createField0_0($$parsedSource["speakers"]);
+        }
+        if ("languages" in $$parsedSource) {
+            $$parsedSource["languages"] = $$createField1_0($$parsedSource["languages"]);
+        }
+        return new TiinySpeechOptions(/** @type {Partial<TiinySpeechOptions>} */($$parsedSource));
+    }
+}
+
+export class TiinySpeechRequest {
+    /**
+     * Creates a new TiinySpeechRequest instance.
+     * @param {Partial<TiinySpeechRequest>} [$$source = {}] - The source object to create the TiinySpeechRequest.
+     */
+    constructor($$source = {}) {
+        if (!("model" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["model"] = "";
+        }
+        if (!("text" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["text"] = "";
+        }
+        if (!("voice" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["voice"] = "";
+        }
+        if (!("language" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["language"] = "";
+        }
+        if (!("instruct" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["instruct"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinySpeechRequest instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinySpeechRequest}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinySpeechRequest(/** @type {Partial<TiinySpeechRequest>} */($$parsedSource));
     }
 }
 

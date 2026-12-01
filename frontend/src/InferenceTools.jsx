@@ -1,9 +1,9 @@
-import { useState } from "react"
+import { useCallback, useState } from "react"
 import { Copy, Download, LoaderCircle, Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Notice, errorMessage, fileDataURL, tiiny } from "./shared"
+import { Notice, errorMessage, fileDataURL, tiiny, useTiinyQuery } from "./shared"
 
 const questionTypes = { choice: "선택형", noul: "예·아니오", score: "점수형" }
 const percent = new Intl.NumberFormat("ko-KR", { style: "percent", maximumFractionDigits: 1 })
@@ -11,6 +11,7 @@ const decimal = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 })
 const audioLimit = 12 * 1024 * 1024
 const audioExtensions = [".wav", ".flac", ".mp3", ".m4a", ".mp4", ".ogg", ".webm", ".mpeg", ".mpga"]
 const cloneLanguages = [["", "자동"], ["Korean", "한국어"], ["English", "영어"], ["Chinese", "중국어"], ["Japanese", "일본어"]]
+const speechLanguageNames = new Intl.DisplayNames(["ko"], { type: "language", fallback: "none" })
 
 function nonEmptyLines(text) {
   return text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
@@ -198,6 +199,98 @@ export function Embeddings({ model, onBusy }) {
   )
 }
 
+function SpeechPlayback({ url, label, filename }) {
+  return (
+    <>
+      <audio aria-label={label} controls src={url} />
+      <div className="toolbar-actions">
+        <Button variant="outline" size="sm" nativeButton={false} render={<a href={`${url}?download=1`} download={filename} />}>
+          <Download data-icon="inline-start" />WAV 저장
+        </Button>
+      </div>
+    </>
+  )
+}
+
+function speechLanguageLabel(language) {
+  if (language === "auto") return "자동 감지"
+  if (language === "na") return language
+  if (/^[a-z]{2,3}$/i.test(language)) return speechLanguageNames.of(language) || language
+  return language
+}
+
+export function TextToSpeech({ model, active, onBusy }) {
+  const [text, setText] = useState("")
+  const [settingsByModel, setSettingsByModel] = useState({})
+  const { running, error, result, run } = useInferenceRequest(onBusy)
+  const fetchOptions = useCallback(async () => ({ ...await tiiny.SpeechOptions(model), model }), [model])
+  const options = useTiinyQuery(fetchOptions, active && Boolean(model))
+  const capabilities = options.data?.model === model ? options.data : null
+  const voiceDesign = /^qwen\/qwen3-tts-.+-voicedesign$/i.test(model)
+  const speakers = voiceDesign ? [] : capabilities?.speakers ?? []
+  const languages = capabilities?.languages ?? []
+  const settings = settingsByModel[model]
+  const voice = speakers.includes(settings?.voice) ? settings.voice : ""
+  const language = languages.includes(settings?.language) ? settings.language : ""
+  const instruct = voiceDesign ? settings?.instruct ?? "" : ""
+  const canSubmit = Boolean(model && text.trim())
+
+  function update(name, value) {
+    setSettingsByModel((current) => ({ ...current, [model]: { ...current[model], [name]: value } }))
+  }
+
+  function submit(event) {
+    event.preventDefault()
+    if (canSubmit) void run(() => tiiny.SynthesizeSpeech({ model, text, voice, language, instruct }))
+  }
+
+  return (
+    <section className="generation-grid" aria-label="TTS">
+      <form className="surface generation-form inference-form" onSubmit={submit}>
+        <label className="form-field">
+          <span>읽을 문장</span>
+          <Textarea rows={6} value={text} onChange={(event) => setText(event.target.value)} disabled={running} required />
+        </label>
+        {speakers.length > 0 && (
+          <label className="form-field">
+            <span>목소리</span>
+            <select className="native-select" value={voice} onChange={(event) => update("voice", event.target.value)} disabled={running}>
+              <option value="">모델 기본값</option>
+              {speakers.map((speaker) => <option key={speaker} value={speaker}>{speaker}</option>)}
+            </select>
+          </label>
+        )}
+        {languages.length > 0 && (
+          <label className="form-field">
+            <span>출력 언어</span>
+            <select className="native-select" value={language} onChange={(event) => update("language", event.target.value)} disabled={running}>
+              <option value="">모델 기본값</option>
+              {languages.map((item) => <option key={item} value={item}>{speechLanguageLabel(item)}</option>)}
+            </select>
+          </label>
+        )}
+        {voiceDesign && (
+          <label className="form-field">
+            <span>목소리 설명</span>
+            <Textarea rows={2} value={instruct} onChange={(event) => update("instruct", event.target.value)} disabled={running} />
+          </label>
+        )}
+        {model && options.error && <Notice action={options.refresh}>목소리와 언어 옵션을 불러오지 못했습니다. 모델 기본값으로 생성할 수 있습니다.</Notice>}
+        {error && <Notice>{error}</Notice>}
+        <RunButton running={running} disabled={!canSubmit} pending="생성 중">음성 생성</RunButton>
+      </form>
+      <div className="surface generation-result">
+        <div className="surface-heading"><h2>생성된 음성</h2></div>
+        {result ? (
+          <div className="surface-inset inference-output">
+            <SpeechPlayback url={result} label="합성 음성" filename="tiiny-speech.wav" />
+          </div>
+        ) : <p className="surface-inset quiet" role="status">{running ? "Tiiny가 문장을 음성으로 변환하고 있습니다." : "생성된 음성을 재생하거나 WAV로 저장할 수 있습니다."}</p>}
+      </div>
+    </section>
+  )
+}
+
 export function SpeechInference({ kind, model, onBusy }) {
   const clone = kind === "voice"
   const [file, setFile] = useState(null)
@@ -270,14 +363,7 @@ export function SpeechInference({ kind, model, onBusy }) {
         {result !== null && (
           <div className="surface-inset inference-output">
             {clone ? (
-              <>
-                <audio aria-label="복제 음성" controls src={result} />
-                <div className="toolbar-actions">
-                  <Button variant="outline" size="sm" nativeButton={false} render={<a href={`${result}?download=1`} download="tiiny-voice.wav" />}>
-                    <Download data-icon="inline-start" />WAV 저장
-                  </Button>
-                </div>
-              </>
+              <SpeechPlayback url={result} label="복제 음성" filename="tiiny-voice.wav" />
             ) : result ? (
               <>
                 <pre className="inference-text">{result}</pre>

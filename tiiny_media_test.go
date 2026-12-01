@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"image"
 	"image/png"
@@ -51,6 +52,83 @@ func TestGeneratedPNGDownloadBelongsToSession(t *testing.T) {
 	handler.ServeHTTP(expired, request)
 	if expired.Code != http.StatusNotFound {
 		t.Fatal("Generated PNG is still accessible after disconnect")
+	}
+}
+
+func TestSpeechOptionsAndIndependentWAVResults(t *testing.T) {
+	const model = "example/speech"
+	const wav = "RIFF\x04\x00\x00\x00WAVE"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/v1/capabilities":
+			if r.URL.Query().Get("model") != model {
+				t.Errorf("wrong TTS model in options request: %s", r.URL)
+			}
+			_, _ = io.WriteString(w, `{"supported_speakers":["F1"],"supported_languages":["ko","en"]}`)
+		case r.Method == http.MethodPost && r.URL.Path == "/v1/audio/speech":
+			var payload map[string]string
+			if err := json.NewDecoder(r.Body).Decode(&payload); err != nil || payload["response_format"] != "wav" {
+				t.Errorf("invalid TTS request: %v, %v", payload, err)
+			}
+			switch payload["input"] {
+			case "With options":
+				if payload["model"] != model || payload["voice"] != "F1" || payload["language"] != "ko" || payload["instruct"] != "Calm" || len(payload) != 6 {
+					t.Errorf("unexpected TTS options: %+v", payload)
+				}
+			case "Default":
+				if payload["model"] != model || len(payload) != 3 {
+					t.Errorf("default synthesis included extra fields: %+v", payload)
+				}
+			case "Clone":
+				if payload["ref_text"] != "Reference" || payload["ref_audio"] != base64.StdEncoding.EncodeToString([]byte(wav)) {
+					t.Errorf("voice cloning request lost its reference: %+v", payload)
+				}
+			default:
+				t.Errorf("unexpected input: %q", payload["input"])
+			}
+			_, _ = io.WriteString(w, wav)
+		default:
+			t.Errorf("unexpected request: %s %s", r.Method, r.URL)
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	base, err := url.Parse(server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	service := &TiinyService{session: &tiinySession{client: tiinyClient{base: *base, http: server.Client()}, ctx: ctx, close: cancel}}
+	options, err := service.SpeechOptions(ctx, model)
+	if err != nil || strings.Join(options.Speakers, ",") != "F1" || strings.Join(options.Languages, ",") != "ko,en" {
+		t.Fatalf("invalid speech options: %+v, %v", options, err)
+	}
+	clone, err := service.CloneVoice(ctx, TiinyVoiceCloneRequest{
+		Model: "example/clone", Text: "Clone", ReferenceText: "Reference",
+		Reference: "data:audio/wav;base64," + base64.StdEncoding.EncodeToString([]byte(wav)),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.SynthesizeSpeech(ctx, TiinySpeechRequest{
+		Model: model, Text: " With options ", Voice: "F1", Language: "ko", Instruct: "Calm",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	speech, err := service.SynthesizeSpeech(ctx, TiinySpeechRequest{Model: model, Text: "Default"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := service.mediaAssets(http.NotFoundHandler())
+	for _, sample := range []struct{ path, filename string }{{clone, "tiiny-voice.wav"}, {speech, "tiiny-speech.wav"}} {
+		request := httptest.NewRequest(http.MethodGet, sample.path+"?download=1", nil)
+		reply := httptest.NewRecorder()
+		handler.ServeHTTP(reply, request)
+		if reply.Code != http.StatusOK || reply.Body.String() != wav || reply.Header().Get("Content-Type") != "audio/wav" ||
+			!strings.Contains(reply.Header().Get("Content-Disposition"), sample.filename) {
+			t.Errorf("%s is not downloadable: %d, %v", sample.filename, reply.Code, reply.Header())
+		}
 	}
 }
 

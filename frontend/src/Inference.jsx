@@ -3,21 +3,22 @@ import { Events } from "@wailsio/runtime"
 import { Image, LoaderCircle, MessageSquare, RefreshCw, ScanText, Send, Square, Trash2, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { Decision, Embeddings, SpeechInference } from "./InferenceTools"
+import { Decision, Embeddings, SpeechInference, TextToSpeech } from "./InferenceTools"
 import { ImageGeneration, VideoGeneration } from "./MediaGeneration"
 import { fetchLoaded } from "./Models"
 import { Notice, Segmented, errorMessage, fileDataURL, tiiny, useTiinyQuery } from "./shared"
 
 const modes = [
   ["chat", "채팅"], ["ocr", "OCR"], ["image", "이미지 생성"], ["video", "비디오 생성"],
-  ["decision", "Decision"], ["embedding", "임베딩"], ["voice", "음성 복제"], ["asr", "ASR"],
+  ["decision", "Decision"], ["embedding", "임베딩"], ["tts", "TTS"], ["voice", "음성 복제"], ["asr", "ASR"],
 ]
 const modelLabels = {
   chat: "텍스트 생성", ocr: "OCR", image: "이미지 생성", video: "비디오 생성",
-  decision: "텍스트 분류 (Jev)", embedding: "임베딩", voice: "Qwen3-TTS Base", asr: "음성 인식 (ASR)",
+  decision: "텍스트 분류 (Jev)", embedding: "임베딩", tts: "음성 합성 (TTS)", voice: "Qwen3-TTS Base", asr: "음성 인식 (ASR)",
 }
 const ocrModes = [["text", "문자 인식"], ["layout", "문서 레이아웃"]]
 const imageTypes = ["image/png", "image/jpeg", "image/webp"]
+const qwenVoiceClone = /^qwen\/qwen3-tts-.+-base$/i
 
 function eligible(model, mode) {
   const type = model.type?.toLowerCase().replace(/[_-]/g, " ") ?? ""
@@ -27,7 +28,8 @@ function eligible(model, mode) {
     case "ocr": return !type || /ocr|layout|text recognition/.test(type) || /ocr|layout/.test(model.id.toLowerCase())
     case "decision": return /classification|decision/.test(type) || /^vllm-sr\/d3-/i.test(model.id)
     case "embedding": return /embedding|feature extraction/.test(type) || /embedding/i.test(model.id)
-    case "voice": return /^qwen\/qwen3-tts-.+-base$/i.test(model.id)
+    case "tts": return /text to speech|speech synthesis|\btts\b/.test(type) && !qwenVoiceClone.test(model.id)
+    case "voice": return qwenVoiceClone.test(model.id)
     case "asr": return /\basr\b|(?:audio|speech) to text|transcription/.test(type) || /\basr\b/i.test(model.id)
     default: return !type || /text.*(generation|to text)|llm|chat|vision language/.test(type)
   }
@@ -72,6 +74,7 @@ export function Inference({ active }) {
       <div hidden={mode !== "video"}><VideoGeneration model={modelForMode("video")} active={active && mode === "video"} onBusy={setBusy} /></div>
       <div hidden={mode !== "decision"}><Decision model={modelForMode("decision")} onBusy={setBusy} /></div>
       <div hidden={mode !== "embedding"}><Embeddings model={modelForMode("embedding")} onBusy={setBusy} /></div>
+      <div hidden={mode !== "tts"}><TextToSpeech model={modelForMode("tts")} active={active && mode === "tts"} onBusy={setBusy} /></div>
       <div hidden={mode !== "voice"}><SpeechInference kind="voice" model={modelForMode("voice")} onBusy={setBusy} /></div>
       <div hidden={mode !== "asr"}><SpeechInference kind="asr" model={modelForMode("asr")} onBusy={setBusy} /></div>
     </>
