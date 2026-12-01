@@ -1,0 +1,135 @@
+name: Release builds
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to attach assets to (leave empty for a build only)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-builds-${{ github.event.release.tag_name || inputs.tag || github.ref }}
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }} / ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            arch: amd64
+            runner: windows-2025
+            asset: pocket-manager-windows-amd64-installer.exe
+          - platform: windows
+            arch: arm64
+            runner: windows-2025
+            asset: pocket-manager-windows-arm64-installer.exe
+          - platform: linux
+            arch: amd64
+            runner: ubuntu-24.04
+            asset: pocket-manager-linux-amd64.tar.gz
+          - platform: linux
+            arch: arm64
+            runner: ubuntu-24.04-arm
+            asset: pocket-manager-linux-arm64.tar.gz
+    env:
+      TARGET_ARCH: ${{ matrix.arch }}
+      ASSET_NAME: ${{ matrix.asset }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Windows build dependencies
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            $nsis = Join-Path ${env:ProgramFiles(x86)} 'NSIS'
+            if (-not (Test-Path (Join-Path $nsis 'makensis.exe'))) {
+              choco install nsis --yes --no-progress
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+            $nsis >> $env:GITHUB_PATH
+          }
+      - name: Install Linux build dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
+
+      - name: Package Windows installer
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          wails3 task package "ARCH=$env:TARGET_ARCH"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path release | Out-Null
+          Copy-Item -LiteralPath "bin/pocket-manager-$env:TARGET_ARCH-installer.exe" -Destination "release/$env:ASSET_NAME" -ErrorAction Stop
+      - name: Package Linux archive
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: |
+          wails3 task build "ARCH=$TARGET_ARCH"
+          mkdir -p release
+          tar -czf "release/$ASSET_NAME" -C bin pocket-manager
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: release-${{ matrix.platform }}-${{ matrix.arch }}
+          path: release/${{ matrix.asset }}
+          if-no-files-found: error
+          overwrite: true
+
+  attach:
+    name: Attach release assets
+    needs: build
+    if: github.event_name == 'release' || inputs.tag != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: release-*
+          path: release
+          merge-multiple: true
+
+      - name: Upload assets to GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          uploaded=$(gh release view --json assets --jq '.assets[] | select(.state == "uploaded") | .name' -- "$RELEASE_TAG")
+          pending=()
+          for file in release/pocket-manager-windows-{amd64,arm64}-installer.exe release/pocket-manager-linux-{amd64,arm64}.tar.gz; do
+            test -s "$file"
+            if ! grep -Fxq "${file##*/}" <<< "$uploaded"; then
+              pending+=("$file")
+            fi
+          done
+          if (( ${#pending[@]} )); then
+            gh release upload -- "$RELEASE_TAG" "${pending[@]}"
+          fi
