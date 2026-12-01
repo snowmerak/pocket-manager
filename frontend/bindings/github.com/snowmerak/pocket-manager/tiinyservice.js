@@ -101,10 +101,11 @@ export function Disconnect() {
 /**
  * @param {string} id
  * @param {string} name
+ * @param {string} title
  * @returns {$CancellablePromise<boolean>}
  */
-export function DownloadVaultFile(id, name) {
-    return $Call.ByID(3358426832, id, name);
+export function DownloadVaultFile(id, name, title) {
+    return $Call.ByID(3358426832, id, name, title);
 }
 
 /**
@@ -299,10 +300,11 @@ export function Transcribe(request) {
 }
 
 /**
+ * @param {string} title
  * @returns {$CancellablePromise<boolean>}
  */
-export function UploadVaultFile() {
-    return $Call.ByID(2143570975);
+export function UploadVaultFile(title) {
+    return $Call.ByID(2143570975, title);
 }
 
 /**

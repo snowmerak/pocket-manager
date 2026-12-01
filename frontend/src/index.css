@@ -137,6 +137,9 @@
 :root[data-palette="rose"] { --chart-5: var(--chart-blue); }
 :root[data-palette="apricot"] { --chart-3: var(--chart-blue); }
 
+:root:lang(ja) { --font-sans: "Geist Variable", "Yu Gothic", "Hiragino Sans", sans-serif; }
+:root:lang(zh) { --font-sans: "Geist Variable", "Microsoft YaHei", "PingFang SC", sans-serif; }
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

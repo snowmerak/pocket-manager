@@ -3,6 +3,7 @@ import { CircleAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { TiinyService } from "../bindings/github.com/snowmerak/pocket-manager"
+import { localFormatter, t, translateError } from "./i18n"
 
 export const tiiny = TiinyService
 
@@ -11,10 +12,9 @@ export function isChatModel(model) {
   return !type || /text.*(generation|to text)|llm|chat|vision language/.test(type)
 }
 
-const storageNumber = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 })
-
 export function formatStorageSize(bytes) {
   if (bytes == null) return "—"
+  const storageNumber = localFormatter(Intl.NumberFormat, { maximumFractionDigits: 2 })
   for (const [size, unit] of [[1024 ** 3, "GiB"], [1024 ** 2, "MiB"], [1024, "KiB"]]) {
     if (bytes >= size) return `${storageNumber.format(bytes / size)} ${unit}`
   }
@@ -42,8 +42,8 @@ export function Notice({ children, action }) {
     <Alert variant="destructive" className="notice">
       <CircleAlert aria-hidden="true" />
       <AlertDescription>
-        {children}
-        {action && <Button variant="link" size="sm" onClick={action}>다시 시도</Button>}
+        {translateError(children)}
+        {action && <Button variant="link" size="sm" onClick={action}>{t("다시 시도")}</Button>}
       </AlertDescription>
     </Alert>
   )
@@ -62,7 +62,7 @@ export function Segmented({ label, options, value, onChange, disabled = false })
           onClick={() => onChange(id)}
           disabled={disabled}
         >
-          {text}
+          {t(text)}
         </Button>
       ))}
     </div>

@@ -172,7 +172,7 @@ func (s *TiinyService) changeVaultFile(ctx context.Context, method, path, id str
 	return err
 }
 
-func (s *TiinyService) UploadVaultFile(ctx context.Context) (bool, error) {
+func (s *TiinyService) UploadVaultFile(ctx context.Context, title string) (bool, error) {
 	client, ctx, done, err := s.operation(ctx, 15*time.Minute)
 	if err != nil {
 		return false, err
@@ -181,7 +181,7 @@ func (s *TiinyService) UploadVaultFile(ctx context.Context) (bool, error) {
 	if s.window == nil || application.Get() == nil {
 		return false, errors.New("Pocket Manager 창에서 파일을 선택하세요.")
 	}
-	path, err := application.Get().Dialog.OpenFile().SetTitle("Vault에 올릴 파일 선택").
+	path, err := application.Get().Dialog.OpenFile().SetTitle(title).
 		AttachToWindow(s.window).CanChooseFiles(true).PromptForSingleSelection()
 	if err != nil || path == "" {
 		return false, vaultDialogError(err)
@@ -231,7 +231,7 @@ func (c tiinyClient) uploadVaultFile(ctx context.Context, path string) error {
 	return nil
 }
 
-func (s *TiinyService) DownloadVaultFile(ctx context.Context, id, name string) (bool, error) {
+func (s *TiinyService) DownloadVaultFile(ctx context.Context, id, name, title string) (bool, error) {
 	if !validVaultID(id) {
 		return false, errors.New("올바른 Vault 파일을 선택하세요.")
 	}
@@ -253,7 +253,7 @@ func (s *TiinyService) DownloadVaultFile(ctx context.Context, id, name string) (
 		name = "vault-file"
 	}
 	path, err := application.Get().Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{
-		Title: "Vault 파일 저장", Filename: name, Window: s.window, CanCreateDirectories: true, AllowOtherFileTypes: true,
+		Title: title, Filename: name, Window: s.window, CanCreateDirectories: true, AllowOtherFileTypes: true,
 	}).PromptForSingleSelection()
 	if err != nil || path == "" {
 		return false, vaultDialogError(err)

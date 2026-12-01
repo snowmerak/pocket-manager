@@ -1,4 +1,5 @@
 import { Notice, formatStorageSize } from "./shared"
+import { t } from "./i18n"
 
 const categories = new Map([
   ["LLM", ["모델", "models"]],
@@ -35,15 +36,15 @@ export function StorageOverview({ storage, error, unavailable, onRefresh }) {
   return (
     <section className="surface storage-overview" aria-labelledby="storage-title">
       <div className="surface-heading">
-        <h2 id="storage-title">스토리지</h2>
-        {storage && <span className="quiet">전체 {formatStorageSize(storage.totalBytes)}</span>}
+        <h2 id="storage-title">{t("스토리지")}</h2>
+        {storage && <span className="quiet">{t("전체")} {formatStorageSize(storage.totalBytes)}</span>}
       </div>
       <div className="surface-inset storage-body">
         {error ? <Notice action={onRefresh}>{error}</Notice> : storage ? (
           <>
             <div className="storage-summary">
-              <span>사용 중 <strong>{formatStorageSize(storage.usedBytes)}</strong></span>
-              <span>사용 가능 <strong>{formatStorageSize(storage.availableBytes)}</strong></span>
+              <span>{t("사용 중")} <strong>{formatStorageSize(storage.usedBytes)}</strong></span>
+              <span>{t("사용 가능")} <strong>{formatStorageSize(storage.availableBytes)}</strong></span>
             </div>
             <div className="storage-bar" aria-hidden="true">
               {segments.map(({ label, bytes, color }, index) => (
@@ -53,13 +54,13 @@ export function StorageOverview({ storage, error, unavailable, onRefresh }) {
             <dl className="storage-legend">
               {segments.map(({ label, bytes, color }, index) => (
                 <div key={`${label}:${index}`}>
-                  <dt><span className={`storage-color-${color}`} aria-hidden="true" />{label}</dt>
+                  <dt><span className={`storage-color-${color}`} aria-hidden="true" />{t(label)}</dt>
                   <dd>{formatStorageSize(bytes)}</dd>
                 </div>
               ))}
             </dl>
           </>
-        ) : <p className="quiet">{unavailable ? "스토리지 상태를 불러올 수 없습니다." : "스토리지 상태를 확인하고 있습니다."}</p>}
+        ) : <p className="quiet">{unavailable ? t("스토리지 상태를 불러올 수 없습니다.") : t("스토리지 상태를 확인하고 있습니다.")}</p>}
       </div>
     </section>
   )

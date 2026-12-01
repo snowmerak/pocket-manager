@@ -9,6 +9,7 @@ import { Statistics } from "./Statistics"
 import { Vault } from "./Vault"
 import { Notice, tiiny, errorMessage } from "./shared"
 import { useTheme } from "./theme"
+import { t, useLanguage } from "./i18n"
 
 const appName = "Pocket Manager"
 const pages = [
@@ -21,6 +22,7 @@ const pages = [
 ]
 
 export default function App() {
+  const language = useLanguage()
   const appearance = useTheme()
   const { dark, selectTheme } = appearance
   const [page, setPage] = useState("devices")
@@ -73,15 +75,15 @@ export default function App() {
             <span className={device ? "connection-dot connected" : "connection-dot"} aria-hidden="true" />
             {device ? (
               <div className="connection-details">
-                <span className="sr-only">연결된 장치</span>
+                <span className="sr-only">{t("연결된 장치")}</span>
                 <span className="connection-device" title={device.name}>{device.name}</span>
                 <span className="connection-separator" aria-hidden="true">·</span>
                 <span className="connection-address" title={device.addresses[0]}>{device.addresses[0]}</span>
               </div>
-            ) : <span>연결 안됨</span>}
+            ) : <span>{t("연결 안됨")}</span>}
           </div>
-          <Button variant="outline" size="icon" aria-label="다크 모드" aria-pressed={dark}
-            title={dark ? "라이트 모드로 전환" : "다크 모드로 전환"} onClick={() => selectTheme(dark ? "light" : "dark")}>
+          <Button variant="outline" size="icon" aria-label={t("다크 모드")} aria-pressed={dark}
+            title={dark ? t("라이트 모드로 전환") : t("다크 모드로 전환")} onClick={() => selectTheme(dark ? "light" : "dark")}>
             {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
           </Button>
         </div>
@@ -91,24 +93,22 @@ export default function App() {
           {pages.map(({ id, name, icon: Icon }) => (
             <button key={id} type="button" className="nav-item" aria-current={page === id ? "page" : undefined} onClick={() => setPage(id)}>
               <Icon size={19} aria-hidden="true" />
-              {name}
+              {t(name)}
             </button>
           ))}
         </nav>
         {device && (
           <div className="sidebar-footer">
             <Button variant="ghost" className="w-full justify-start" onClick={disconnect} disabled={disconnecting}>
-              <LogOut data-icon="inline-start" />
-              연결 해제
-            </Button>
+              <LogOut data-icon="inline-start" />{t("연결 해제")}</Button>
           </div>
         )}
       </aside>
-      <main className="workspace-scroll" ref={content} tabIndex={0} aria-label="본문">
+      <main className="workspace-scroll" ref={content} tabIndex={0} aria-label={t("본문")}>
         <div className="workspace">
           {error && <Notice>{error}</Notice>}
-          {powerMessage && <p className="operation-status" role="status">{powerMessage}</p>}
-          {page === "settings" && <Settings appearance={appearance} />}
+          {powerMessage && <p className="operation-status" role="status">{t(powerMessage)}</p>}
+          {page === "settings" && <Settings appearance={appearance} language={language.preference} />}
           {device ? (
             <>
               <div hidden={page !== "devices"}><DeviceStatus device={device} active={page === "devices"} onPowerAccepted={onPowerAccepted} /></div>
@@ -121,10 +121,10 @@ export default function App() {
             <Devices onConnect={onConnect} initialAddress={lastAddress} />
           ) : page !== "settings" && (
             <>
-              <h1>{pages.find(({ id }) => page === id).name}</h1>
+              <h1>{t(pages.find(({ id }) => page === id).name)}</h1>
               <div className="surface empty-state">
-                <p>Tiiny 장치에 연결하면 이 화면을 사용할 수 있습니다.</p>
-                <Button onClick={() => setPage("devices")}>장치 연결</Button>
+                <p>{t("Tiiny 장치에 연결하면 이 화면을 사용할 수 있습니다.")}</p>
+                <Button onClick={() => setPage("devices")}>{t("장치 연결")}</Button>
               </div>
             </>
           )}

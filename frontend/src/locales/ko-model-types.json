@@ -1,0 +1,12 @@
+{
+  "Text Generation": "텍스트 생성",
+  "Image-Text-to-Text": "이미지·텍스트에서 텍스트 생성",
+  "Text-to-Image": "텍스트에서 이미지 생성",
+  "Text-to-Video": "텍스트에서 비디오 생성",
+  "Image-to-Video": "이미지에서 비디오 생성",
+  "Text-to-Speech": "텍스트 음성 변환",
+  "Text Embedding": "텍스트 임베딩",
+  "Embedding": "임베딩",
+  "Voice Clone": "음성 복제",
+  "ASR": "음성 인식"
+}

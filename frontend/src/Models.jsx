@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Meter, Notice, Segmented, errorMessage, formatStorageSize, tiiny, useTiinyQuery } from "./shared"
+import { localFormatter, t } from "./i18n"
 
 const scopes = [["store", "스토어"], ["downloads", "다운로드"], ["downloaded", "다운로드됨"], ["loaded", "로드됨"]]
 const fetchStore = () => tiiny.Models("store")
@@ -23,7 +24,6 @@ const downloadStateLabels = {
 }
 const cancellableStates = new Set(["queued", "downloading", "paused"])
 const downloadRecoveryActions = { paused: "resume", failed: "retry" }
-const progressFormat = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 })
 const modelCommands = {
   download: ["다운로드", "다운로드를 요청했습니다."],
   resume: ["이어받기", "다운로드 이어받기를 요청했습니다."],
@@ -61,7 +61,7 @@ export function Models({ active }) {
   const hasFilters = Boolean(searchTerm || selectedTypes.length)
   const models = catalogModels.filter((model) =>
     (selectedTypes.length === 0 || selectedTypes.includes(model.type || "")) &&
-    [model.name, model.id, model.type].some((item) => item?.toLocaleLowerCase().includes(searchTerm)),
+    [model.name, model.id, model.type, t(model.type)].some((item) => item?.toLocaleLowerCase().includes(searchTerm)),
   )
   const refresh = async () => {
     await Promise.all([
@@ -121,35 +121,35 @@ export function Models({ active }) {
   return (
     <>
       <div className="page-heading">
-        <div><h1>모델</h1></div>
+        <div><h1>{t("모델")}</h1></div>
         <div className="toolbar-actions">
-          <Button variant="outline" onClick={() => setImportOpen(true)}><CirclePlus data-icon="inline-start" />모델 가져오기</Button>
-          <Button variant="outline" aria-label="모델 새로고침" size="icon" onClick={refresh}><RefreshCw /></Button>
+          <Button variant="outline" onClick={() => setImportOpen(true)}><CirclePlus data-icon="inline-start" />{t("모델 가져오기")}</Button>
+          <Button variant="outline" aria-label={t("모델 새로고침")} size="icon" onClick={refresh}><RefreshCw /></Button>
         </div>
       </div>
       <div className="model-toolbar">
         <div className="model-filters">
-          <label className="search-input"><Search size={17} aria-hidden="true" /><Input aria-label="모델 검색" placeholder="모델 검색" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+          <label className="search-input"><Search size={17} aria-hidden="true" /><Input aria-label={t("모델 검색")} placeholder={t("모델 검색")} value={search} onChange={(event) => setSearch(event.target.value)} /></label>
           {scope !== "loaded" && typeOptions.length > 0 && (
             <ModelTypeFilter key={scope} options={typeOptions} selected={selectedTypes}
               onChange={(types) => setTypeFilters((current) => ({ ...current, [scope]: types }))} />
           )}
         </div>
-        <Segmented label="모델 목록" options={scopes.map(([id, label]) => [
-          id, id === "downloads" && downloads.data?.length ? `${label} (${downloads.data.length})` : label,
+        <Segmented label={t("모델 목록")} options={scopes.map(([id, label]) => [
+          id, id === "downloads" && downloads.data?.length ? `${t(label)} (${downloads.data.length})` : label,
         ])} value={scope} onChange={setScope} />
       </div>
       {feedback?.error && <Notice>{feedback.error}</Notice>}
-      {feedback?.text && <p className="operation-status" role="status">{feedback.text}</p>}
+      {feedback?.text && <p className="operation-status" role="status">{t(feedback.text)}</p>}
       {catalog.error && <Notice action={catalog.refresh}>{catalog.error}</Notice>}
-      {scope === "downloaded" && modelStorage.error && <Notice action={modelStorage.refresh}>모델 설치 용량을 불러오지 못했습니다.</Notice>}
+      {scope === "downloaded" && modelStorage.error && <Notice action={modelStorage.refresh}>{t("모델 설치 용량을 불러오지 못했습니다.")}</Notice>}
       {scope === "downloads" ? (
         <DownloadList models={models} query={downloads} hasFilters={hasFilters} canCancel={canCancel}
           modelBusy={modelBusy} onAction={requestAction} />
-      ) : <section className="surface" aria-label="모델 목록">
+      ) : <section className="surface" aria-label={t("모델 목록")}>
         <div className="table-scroll">
           <table className="data-table model-table">
-            <thead><tr><th>모델</th><th>유형</th><th>{scope === "downloaded" ? "설치 용량" : "크기"}</th><th>상태</th><th>작업</th></tr></thead>
+            <thead><tr><th>{t("모델")}</th><th>{t("유형")}</th><th>{scope === "downloaded" ? t("설치 용량") : t("크기")}</th><th>{t("상태")}</th><th>{t("작업")}</th></tr></thead>
             <tbody>
               {models.map((model) => {
                 const running = scope === "loaded" ? model : loadedByID.get(model.id)
@@ -161,29 +161,27 @@ export function Models({ active }) {
                 const isDownloading = model.downloading || task?.downloading
                 const recover = downloadRecoveryActions[task?.downloadState]
                 const actions = isLoading || isDownloading ? [] : isLoaded ? ["unload"] : isInstalled ? ["load"] : [recover || "download"]
-                const deleteReason = scope === "downloaded" ? deleteBlockedReason(model.id) : ""
+                const deleteReason = scope === "downloaded" ? t(deleteBlockedReason(model.id)) : ""
                 const size = scope === "downloaded" ? formatStorageSize(storageByID.get(model.id)?.bytes) : model.size || installed?.size || "—"
                 return (
                   <tr key={model.id}>
                     <td><button type="button" className="model-name" onClick={() => setDetails(model)}>{model.name}</button><small>{model.id}</small></td>
-                    <td>{model.type || "—"}</td>
+                    <td>{t(model.type) || "—"}</td>
                     <td className="nowrap">{size}</td>
-                    <td><Badge variant={isLoaded ? "secondary" : "outline"}>{isLoading ? "로드 중" : isLoaded ? "로드됨" : isInstalled ? "다운로드됨" : downloadStateLabels[task?.downloadState || model.downloadState] || "미다운로드"}</Badge></td>
+                    <td><Badge variant={isLoaded ? "secondary" : "outline"}>{isLoading ? t("로드 중") : isLoaded ? t("로드됨") : isInstalled ? t("다운로드됨") : t(downloadStateLabels[task?.downloadState || model.downloadState] || "미다운로드")}</Badge></td>
                     <td>
                       <div className="row-actions">
                         {actions.map((action) => (
                           <Button key={action} variant="outline" size="sm" disabled={modelBusy(model.id) || (action === recover && !!downloads.error)} onClick={() => requestAction(model, action)}>
                             {pending[`${action}:${model.id}`] ? <LoaderCircle data-icon="inline-start" className="animate-spin" /> : action === "download" && <ArrowDownToLine data-icon="inline-start" />}
-                            {modelCommands[action][0]}
+                            {t(modelCommands[action][0])}
                           </Button>
                         ))}
                         {scope === "downloaded" ? (
                           <span title={deleteReason || undefined}>
                             <Button variant="ghost" size="sm" disabled={Boolean(deleteReason) || modelBusy(model.id)}
-                              aria-label={`${model.name} 삭제${deleteReason ? `. ${deleteReason}` : ""}`} onClick={() => requestAction(model, "delete")}>
-                              {pending[`delete:${model.id}`] ? <LoaderCircle data-icon="inline-start" className="animate-spin" /> : <Trash2 data-icon="inline-start" />}
-                              삭제
-                            </Button>
+                              aria-label={t("{0} 삭제{1}", model.name, deleteReason ? `. ${deleteReason}` : "")} onClick={() => requestAction(model, "delete")}>
+                              {pending[`delete:${model.id}`] ? <LoaderCircle data-icon="inline-start" className="animate-spin" /> : <Trash2 data-icon="inline-start" />}{t("삭제")}</Button>
                           </span>
                         ) : !actions.length && <span className="quiet">—</span>}
                       </div>
@@ -191,7 +189,7 @@ export function Models({ active }) {
                   </tr>
                 )
               })}
-              {models.length === 0 && <tr><td className="table-empty" colSpan={5}>{catalog.loading && !catalog.data ? "모델을 불러오고 있습니다." : catalog.error ? "모델 목록을 불러올 수 없습니다." : hasFilters ? "조건에 맞는 모델이 없습니다." : "표시할 모델이 없습니다."}</td></tr>}
+              {models.length === 0 && <tr><td className="table-empty" colSpan={5}>{catalog.loading && !catalog.data ? t("모델을 불러오고 있습니다.") : catalog.error ? t("모델 목록을 불러올 수 없습니다.") : hasFilters ? t("조건에 맞는 모델이 없습니다.") : t("표시할 모델이 없습니다.")}</td></tr>}
             </tbody>
           </table>
         </div>
@@ -199,30 +197,30 @@ export function Models({ active }) {
       <Dialog open={!!confirm} onOpenChange={(open) => !open && setConfirm(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{confirm?.action === "cancel" ? "다운로드 취소" : "모델 삭제"}</DialogTitle>
+            <DialogTitle>{confirm?.action === "cancel" ? t("다운로드 취소") : t("모델 삭제")}</DialogTitle>
             <DialogDescription>
               {confirm?.action === "cancel"
-                ? `${confirm?.model.name} 다운로드를 취소하고 받은 부분 파일을 지웁니다.`
-                : `${confirm?.model.name}을 장치에서 삭제합니다. 다시 쓰려면 다운로드해야 합니다.`}
+                ? t("{0} 다운로드를 취소하고 받은 부분 파일을 지웁니다.", confirm?.model.name)
+                : t("{0}을 장치에서 삭제합니다. 다시 쓰려면 다운로드해야 합니다.", confirm?.model.name)}
             </DialogDescription>
           </DialogHeader>
           {confirm?.action === "delete" && (
             <dl className="info-list details-list">
-              <div><dt>모델 ID</dt><dd>{confirm.model.id}</dd></div>
-              {deleteStorage && <div><dt>설치 용량</dt><dd>{formatStorageSize(deleteStorage.bytes)}</dd></div>}
+              <div><dt>{t("모델 ID")}</dt><dd>{confirm.model.id}</dd></div>
+              {deleteStorage && <div><dt>{t("설치 용량")}</dt><dd>{formatStorageSize(deleteStorage.bytes)}</dd></div>}
               {deleteStorage?.uniqueBytes != null && deleteStorage.uniqueBytes !== deleteStorage.bytes && (
-                <div><dt>모델 전용 공간</dt><dd>{formatStorageSize(deleteStorage.uniqueBytes)}</dd></div>
+                <div><dt>{t("모델 전용 공간")}</dt><dd>{formatStorageSize(deleteStorage.uniqueBytes)}</dd></div>
               )}
             </dl>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirm(null)}>돌아가기</Button>
+            <Button variant="outline" onClick={() => setConfirm(null)}>{t("돌아가기")}</Button>
             <Button variant="destructive" disabled={confirm?.action === "cancel" ? !canCancel(confirm.model.id)
               : confirm?.action === "delete" && (Boolean(deleteBlockedReason(confirm.model.id)) || modelBusy(confirm.model.id))} onClick={() => {
               const { model, action } = confirm
               setConfirm(null)
               void act(model, action)
-            }}>{confirm?.action === "cancel" ? "다운로드 취소" : "모델 삭제"}</Button>
+            }}>{confirm?.action === "cancel" ? t("다운로드 취소") : t("모델 삭제")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -231,8 +229,8 @@ export function Models({ active }) {
         <DialogContent>
           <DialogHeader><DialogTitle>{details?.name}</DialogTitle><DialogDescription>{details?.id}</DialogDescription></DialogHeader>
           <dl className="info-list details-list">
-            <div><dt>유형</dt><dd>{details?.type || "—"}</dd></div>
-            <div><dt>크기</dt><dd>{details?.size || "—"}</dd></div>
+            <div><dt>{t("유형")}</dt><dd>{t(details?.type) || "—"}</dd></div>
+            <div><dt>{t("크기")}</dt><dd>{details?.size || "—"}</dd></div>
           </dl>
           {details?.description && <p className="model-description">{details.description}</p>}
         </DialogContent>
@@ -250,15 +248,15 @@ function ModelTypeFilter({ options, selected, onChange }) {
   return (
     <Popover.Root>
       <Popover.Trigger render={<Button variant="outline" />}>
-        {selected.length ? `유형 ${selected.length}개` : "전체 유형"}
+        {selected.length ? t("유형 {0}개", selected.length) : t("전체 유형")}
         <ChevronDown data-icon="inline-end" aria-hidden="true" />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner align="start" sideOffset={6} className="model-type-positioner">
           <Popover.Popup className="model-type-popup">
             <div className="model-type-heading">
-              <Popover.Title>모델 유형</Popover.Title>
-              <Button variant="ghost" size="sm" disabled={!selected.length} onClick={() => onChange([])}>선택 해제</Button>
+              <Popover.Title>{t("모델 유형")}</Popover.Title>
+              <Button variant="ghost" size="sm" disabled={!selected.length} onClick={() => onChange([])}>{t("선택 해제")}</Button>
             </div>
             <div className="model-type-options">
               {options.map((type) => (
@@ -266,7 +264,7 @@ function ModelTypeFilter({ options, selected, onChange }) {
                   <input type="checkbox" checked={selected.includes(type)} onChange={(event) => {
                     onChange(event.target.checked ? [...selected, type] : selected.filter((value) => value !== type))
                   }} />
-                  <span>{type || "유형 미지정"}</span>
+                  <span>{t(type || "유형 미지정")}</span>
                 </label>
               ))}
             </div>
@@ -278,44 +276,44 @@ function ModelTypeFilter({ options, selected, onChange }) {
 }
 
 function DownloadList({ models, query, hasFilters, canCancel, modelBusy, onAction }) {
+  const progressFormat = localFormatter(Intl.NumberFormat, { style: "percent", maximumFractionDigits: 2 })
   const emptyMessage = query.error ? "다운로드 목록을 불러올 수 없습니다."
     : !query.data ? "다운로드 상태를 확인하고 있습니다."
       : hasFilters ? "조건에 맞는 다운로드가 없습니다." : "진행 중이거나 중단된 다운로드가 없습니다."
 
   return (
-    <section className="surface" aria-label="다운로드 작업">
+    <section className="surface" aria-label={t("다운로드 작업")}>
       <div className="table-scroll">
         <table className="data-table download-table">
-          <thead><tr><th>모델</th><th>유형</th><th>상태</th><th>진행률</th><th>작업</th></tr></thead>
+          <thead><tr><th>{t("모델")}</th><th>{t("유형")}</th><th>{t("상태")}</th><th>{t("진행률")}</th><th>{t("작업")}</th></tr></thead>
           <tbody>
             {models.map((model) => {
               const recover = downloadRecoveryActions[model.downloadState]
               const cancellable = cancellableStates.has(model.downloadState)
               return <tr key={model.id}>
                 <td><strong>{model.name}</strong><small>{model.id}</small></td>
-                <td>{model.type || "—"}</td>
-                <td><Badge variant={model.downloading ? "secondary" : "outline"}>{downloadStateLabels[model.downloadState]}</Badge></td>
+                <td>{t(model.type) || "—"}</td>
+                <td><Badge variant={model.downloading ? "secondary" : "outline"}>{t(downloadStateLabels[model.downloadState])}</Badge></td>
                 <td>
                   <div className="download-progress">
-                    <span>{model.progress == null ? "—" : `${progressFormat.format(model.progress)}%`}</span>
-                    <Meter label={`${model.name} 다운로드`} value={model.progress} />
+                    <span>{model.progress == null ? "—" : progressFormat.format(model.progress / 100)}</span>
+                    <Meter label={t("{0} 다운로드", model.name)} value={model.progress} />
                   </div>
                 </td>
                 <td>
                   {recover || cancellable ? <div className="row-actions">
-                    {recover && <Button variant="outline" size="sm" aria-label={`${model.name} ${modelCommands[recover][0]}`}
+                    {recover && <Button variant="outline" size="sm" aria-label={t("{0}: {1}", model.name, t(modelCommands[recover][0]))}
                       disabled={!!query.error || modelBusy(model.id)} onClick={() => onAction(model, recover)}>
                       {(recover === "resume" ? <Play data-icon="inline-start" /> : <RefreshCw data-icon="inline-start" />)}
-                      {modelCommands[recover][0]}
+                      {t(modelCommands[recover][0])}
                     </Button>}
-                    {cancellable && <Button variant="outline" size="sm" aria-label={`${model.name} 다운로드 취소`} disabled={!canCancel(model.id)} onClick={() => onAction(model, "cancel")}>
-                      <X data-icon="inline-start" />취소
-                    </Button>}
+                    {cancellable && <Button variant="outline" size="sm" aria-label={t("{0} 다운로드 취소", model.name)} disabled={!canCancel(model.id)} onClick={() => onAction(model, "cancel")}>
+                      <X data-icon="inline-start" />{t("취소")}</Button>}
                   </div> : <span className="quiet">—</span>}
                 </td>
               </tr>
             })}
-            {!models.length && <tr><td colSpan={5} className="table-empty">{emptyMessage}</td></tr>}
+            {!models.length && <tr><td colSpan={5} className="table-empty">{t(emptyMessage)}</td></tr>}
           </tbody>
         </table>
       </div>
@@ -354,16 +352,16 @@ function ImportModel({ open, onOpenChange, onImported }) {
     <Dialog open={open} onOpenChange={close}>
       <DialogContent showCloseButton={!pending}>
         <DialogHeader>
-          <DialogTitle>Hugging Face 모델 가져오기</DialogTitle>
-          <DialogDescription>Tiiny가 지원하는 Qwen3.5-9B, Z-Image-Turbo 계열의 safetensors 모델을 가져옵니다.</DialogDescription>
+          <DialogTitle>{t("Hugging Face 모델 가져오기")}</DialogTitle>
+          <DialogDescription>{t("Tiiny가 지원하는 Qwen3.5-9B, Z-Image-Turbo 계열의 safetensors 모델을 가져옵니다.")}</DialogDescription>
         </DialogHeader>
         <form className="field-stack" onSubmit={submit}>
-          <label className="form-field"><span>모델 URL</span><Input type="url" name="url" placeholder="https://huggingface.co/조직/모델" required disabled={pending} /></label>
-          <label className="form-field"><span>설명 (선택)</span><Textarea name="description" maxLength={3000} disabled={pending} /></label>
+          <label className="form-field"><span>{t("모델 URL")}</span><Input type="url" name="url" placeholder={t("https://huggingface.co/조직/모델")} required disabled={pending} /></label>
+          <label className="form-field"><span>{t("설명 (선택)")}</span><Textarea name="description" maxLength={3000} disabled={pending} /></label>
           {error && <Notice>{error}</Notice>}
           <DialogFooter>
-            <Button variant="outline" onClick={() => close(false)} disabled={pending}>닫기</Button>
-            <Button type="submit" disabled={pending}>{pending && <LoaderCircle data-icon="inline-start" className="animate-spin" />}{pending ? "가져오는 중" : "가져오기"}</Button>
+            <Button variant="outline" onClick={() => close(false)} disabled={pending}>{t("닫기")}</Button>
+            <Button type="submit" disabled={pending}>{pending && <LoaderCircle data-icon="inline-start" className="animate-spin" />}{pending ? t("가져오는 중") : t("가져오기")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

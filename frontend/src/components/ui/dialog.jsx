@@ -4,6 +4,7 @@ import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+import { t } from "../../i18n"
 
 function Dialog({
   ...props
@@ -76,7 +77,7 @@ function DialogContent({
           >
             <XIcon
             />
-          <span className="sr-only">닫기</span>
+          <span className="sr-only">{t("닫기")}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>

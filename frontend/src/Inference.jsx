@@ -7,6 +7,7 @@ import { Decision, Embeddings, SpeechInference, TextToSpeech } from "./Inference
 import { ImageGeneration, VideoGeneration } from "./MediaGeneration"
 import { fetchLoaded } from "./Models"
 import { Notice, Segmented, errorMessage, fileDataURL, isChatModel, tiiny, useTiinyQuery } from "./shared"
+import { t } from "./i18n"
 
 const modes = [
   ["chat", "채팅"], ["ocr", "OCR"], ["image", "이미지 생성"], ["video", "비디오 생성"],
@@ -53,21 +54,21 @@ export function Inference({ active }) {
   return (
     <>
       <div className="page-heading">
-        <div><h1>추론</h1></div>
-        <Button variant="outline" onClick={loaded.refresh}><RefreshCw data-icon="inline-start" />모델 새로고침</Button>
+        <div><h1>{t("추론")}</h1></div>
+        <Button variant="outline" onClick={loaded.refresh}><RefreshCw data-icon="inline-start" />{t("모델 새로고침")}</Button>
       </div>
       {loaded.error && <Notice action={loaded.refresh}>{loaded.error}</Notice>}
       <div className="inference-toolbar">
         <label className="inline-field">
-          <span>모델</span>
+          <span>{t("모델")}</span>
           <select className="native-select" value={model} onChange={(event) => setSelected((current) => ({ ...current, [mode]: event.target.value }))} disabled={busy || !choices.length}>
-            {!choices.length && <option value="">{loaded.loading && !loaded.data ? "모델을 불러오는 중" : waitingForModel ? "모델 로드 중" : "로드된 지원 모델 없음"}</option>}
+            {!choices.length && <option value="">{loaded.loading && !loaded.data ? t("모델을 불러오는 중") : waitingForModel ? t("모델 로드 중") : t("로드된 지원 모델 없음")}</option>}
             {choices.map(({ id, name }) => <option key={id} value={id}>{name === id ? id : `${name} · ${id}`}</option>)}
           </select>
         </label>
-        <Segmented label="추론 방식" options={modes} value={mode} onChange={setMode} disabled={busy} />
+        <Segmented label={t("추론 방식")} options={modes} value={mode} onChange={setMode} disabled={busy} />
       </div>
-      {!model && !loaded.loading && !loaded.error && <p className="quiet inference-help">{waitingForModel ? "로드가 끝나면 모델을 선택할 수 있습니다." : `모델 화면에서 ${modelLabels[mode]} 모델을 로드하세요.`}</p>}
+      {!model && !loaded.loading && !loaded.error && <p className="quiet inference-help">{waitingForModel ? t("로드가 끝나면 모델을 선택할 수 있습니다.") : t("모델 화면에서 {0} 모델을 로드하세요.", t(modelLabels[mode]))}</p>}
       <div hidden={mode !== "chat"}><Chat model={mode === "chat" ? model : ""} onBusy={setBusy} /></div>
       <div hidden={mode !== "ocr"}><OCR model={mode === "ocr" ? model : ""} onBusy={setBusy} /></div>
       <div hidden={mode !== "image"}><ImageGeneration model={modelForMode("image")} active={active && mode === "image"} onBusy={setBusy} /></div>
@@ -140,21 +141,21 @@ function Chat({ model, onBusy }) {
   }
 
   return (
-    <section className="chat-workspace" aria-label="채팅">
-      <div className="surface transcript" ref={transcript} aria-label="대화 기록">
+    <section className="chat-workspace" aria-label={t("채팅")}>
+      <div className="surface transcript" ref={transcript} aria-label={t("대화 기록")}>
         {!messages.length ? (
           <div className="empty-state chat-empty">
             <MessageSquare size={26} aria-hidden="true" />
-            <p>모델에 보낼 메시지를 입력하세요.</p>
+            <p>{t("모델에 보낼 메시지를 입력하세요.")}</p>
           </div>
         ) : (
           <ol className="message-list">
             {messages.map(({ role, content }, index) => (
               <li className={`message message-${role}`} key={index}>
-                <span className="message-avatar" aria-hidden="true">{role === "user" ? "나" : "T"}</span>
+                <span className="message-avatar" aria-hidden="true">{role === "user" ? t("나") : "T"}</span>
                 <div className="message-body">
-                  <div className="message-name">{role === "user" ? "나" : "Tiiny"}</div>
-                  <div className="message-content">{content || (running && <span className="quiet">응답을 기다리는 중…</span>)}</div>
+                  <div className="message-name">{role === "user" ? t("나") : "Tiiny"}</div>
+                  <div className="message-content">{content || (running && <span className="quiet">{t("응답을 기다리는 중…")}</span>)}</div>
                 </div>
               </li>
             ))}
@@ -162,24 +163,24 @@ function Chat({ model, onBusy }) {
         )}
       </div>
       {error && <Notice>{error}</Notice>}
-      {status && <p className="quiet" role="status">{status}</p>}
+      {status && <p className="quiet" role="status">{t(status)}</p>}
       <form className="composer" onSubmit={submit}>
-        <Textarea value={draft} onChange={(event) => setDraft(event.target.value)} aria-label="메시지" placeholder="메시지를 입력하세요" rows={2} disabled={!model || running} onKeyDown={(event) => {
+        <Textarea value={draft} onChange={(event) => setDraft(event.target.value)} aria-label={t("메시지")} placeholder={t("메시지를 입력하세요")} rows={2} disabled={!model || running} onKeyDown={(event) => {
           if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !event.nativeEvent.isComposing) {
             event.preventDefault()
             event.currentTarget.form.requestSubmit()
           }
         }} />
         <div className="composer-actions">
-          <Button aria-label="대화 지우기" variant="ghost" size="icon" disabled={running || !messages.length} onClick={() => {
+          <Button aria-label={t("대화 지우기")} variant="ghost" size="icon" disabled={running || !messages.length} onClick={() => {
             setMessages([])
             setError("")
             setStatus("")
           }}><Trash2 /></Button>
           {running ? (
-            <Button variant="outline" onClick={stop}><Square data-icon="inline-start" />수신 중지</Button>
+            <Button variant="outline" onClick={stop}><Square data-icon="inline-start" />{t("수신 중지")}</Button>
           ) : (
-            <Button type="submit" disabled={!model || !draft.trim()}><Send data-icon="inline-start" />전송</Button>
+            <Button type="submit" disabled={!model || !draft.trim()}><Send data-icon="inline-start" />{t("전송")}</Button>
           )}
         </div>
       </form>
@@ -243,20 +244,20 @@ function OCR({ model, onBusy }) {
   return (
     <section aria-label="OCR">
       <div className="ocr-toolbar">
-        <Segmented label="OCR 모드" options={ocrModes} value={mode} onChange={(value) => {
+        <Segmented label={t("OCR 모드")} options={ocrModes} value={mode} onChange={(value) => {
           setMode(value)
           setSelected(-1)
           setResult(null)
         }} disabled={running} />
-        <input ref={input} type="file" accept={imageTypes.join(",")} className="sr-only" tabIndex={-1} aria-label="OCR 이미지 파일" onChange={(event) => {
+        <input ref={input} type="file" accept={imageTypes.join(",")} className="sr-only" tabIndex={-1} aria-label={t("OCR 이미지 파일")} onChange={(event) => {
           choose(event.target.files[0])
           event.target.value = ""
         }} />
         <div className="toolbar-actions">
-          {file && <Button variant="outline" onClick={() => input.current.click()} disabled={running}><Upload data-icon="inline-start" />이미지 바꾸기</Button>}
+          {file && <Button variant="outline" onClick={() => input.current.click()} disabled={running}><Upload data-icon="inline-start" />{t("이미지 바꾸기")}</Button>}
           <Button onClick={execute} disabled={!model || !file || running}>
             {running ? <LoaderCircle data-icon="inline-start" className="animate-spin" /> : <ScanText data-icon="inline-start" />}
-            {running ? "분석 중" : "실행"}
+            {running ? t("분석 중") : t("실행")}
           </Button>
         </div>
       </div>
@@ -267,18 +268,18 @@ function OCR({ model, onBusy }) {
           choose(event.dataTransfer.files[0])
         }}>
           <Image size={28} aria-hidden="true" />
-          <strong>이미지 선택 또는 끌어 놓기</strong>
-          <span>PNG, JPEG, WebP · 최대 12MB</span>
+          <strong>{t("이미지 선택 또는 끌어 놓기")}</strong>
+          <span>{t("PNG, JPEG, WebP · 최대 12MB")}</span>
         </button>
       ) : (
         <div className="ocr-grid">
           <section className="surface ocr-preview">
             <div className="surface-heading"><h2>{file.name}</h2></div>
             <div className="image-frame">
-              {preview && <img src={preview} alt="OCR 원본" onLoad={(event) => setDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} />}
+              {preview && <img src={preview} alt={t("OCR 원본")} onLoad={(event) => setDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} />}
               {width && height && result?.boxes.map(({ bounds, label }, index) => {
                 const [left, top, right, bottom] = bounds
-                return <button type="button" key={index} className="ocr-box" aria-label={label || `영역 ${index + 1}`} aria-pressed={selected === index} title={label} onClick={() => setSelected(index)} style={{
+                return <button type="button" key={index} className="ocr-box" aria-label={label || t("영역 {0}", index + 1)} aria-pressed={selected === index} title={label} onClick={() => setSelected(index)} style={{
                   left: `${left / width * 100}%`, top: `${top / height * 100}%`,
                   width: `${(right - left) / width * 100}%`, height: `${(bottom - top) / height * 100}%`,
                 }} />
@@ -286,13 +287,13 @@ function OCR({ model, onBusy }) {
             </div>
           </section>
           <section className="surface ocr-results" aria-labelledby="ocr-title">
-            <div className="surface-heading"><h2 id="ocr-title">분석 결과</h2></div>
-            {!result && <div className="surface-inset quiet">{running ? "Tiiny에서 이미지를 분석하고 있습니다." : "실행하면 텍스트와 인식 영역이 표시됩니다."}</div>}
+            <div className="surface-heading"><h2 id="ocr-title">{t("분석 결과")}</h2></div>
+            {!result && <div className="surface-inset quiet">{running ? t("Tiiny에서 이미지를 분석하고 있습니다.") : t("실행하면 텍스트와 인식 영역이 표시됩니다.")}</div>}
             {result?.text && <pre className="ocr-text">{result.text}</pre>}
-            {result && !result.boxes.length && !result.text && <div className="surface-inset quiet">인식된 영역이 없습니다.</div>}
+            {result && !result.boxes.length && !result.text && <div className="surface-inset quiet">{t("인식된 영역이 없습니다.")}</div>}
             {result?.boxes.map(({ label, score }, index) => (
               <button type="button" className="ocr-result-row" aria-pressed={selected === index} key={index} onClick={() => setSelected(index)}>
-                <span>{label || `영역 ${index + 1}`}</span>{score != null && <span className="quiet">{Math.round(score * 100)}%</span>}
+                <span>{label || t("영역 {0}", index + 1)}</span>{score != null && <span className="quiet">{Math.round(score * 100)}%</span>}
               </button>
             ))}
           </section>

@@ -195,6 +195,8 @@ input[data-slot="input"], textarea[data-slot="textarea"] { background: var(--car
 
 .appearance-panel { max-width: 760px; }
 .appearance-panel + .appearance-panel { margin-top: 14px; }
+.language-setting { padding-top: 0; }
+.language-setting .native-select { max-width: 240px; }
 .appearance-modes, .appearance-palettes { display: grid; gap: 10px; padding-top: 0; }
 .appearance-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .appearance-palettes { grid-template-columns: repeat(5, minmax(0, 1fr)); }
