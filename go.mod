@@ -1,4 +1,4 @@
-module github.com/snowmerak/pocket-viewer
+module github.com/snowmerak/pocket-manager
 
 go 1.26.0
 

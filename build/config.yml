@@ -6,11 +6,11 @@ version: '3'
 # This information is used to generate the build assets.
 info:
   companyName: "snowmerak" # The name of the company
-  productName: "Pocket Viewer" # The name of the application
-  productIdentifier: "com.snowmerak.pocket-viewer" # The unique product identifier
-  description: "Pocket Viewer desktop app" # The application description
+  productName: "Pocket Manager" # The name of the application
+  productIdentifier: "com.snowmerak.pocket-manager" # The unique product identifier
+  description: "Pocket Manager desktop app" # The application description
   copyright: "Copyright (c) snowmerak" # Copyright text
-  comments: "Pocket Viewer desktop app" # Comments
+  comments: "Pocket Manager desktop app" # Comments
   version: "0.1.0" # The application version
   # cfBundleIconName: "appicon" # The macOS icon name in Assets.car icon bundles (optional)
   #                               # Should match the name of your .icon file without the extension

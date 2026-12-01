@@ -8,27 +8,27 @@
         AllowPromptForPassword="false">
     </Settings>
     <Installer
-        Path="pocket-viewer.exe"
+        Path="pocket-manager.exe"
         Arguments=""
-        InstallLocation="C:\Program Files\snowmerak\Pocket Viewer">
+        InstallLocation="C:\Program Files\snowmerak\Pocket Manager">
     </Installer>
     <PackageInformation
-        PackageName="Pocket Viewer"
-        PackageDisplayName="Pocket Viewer"
+        PackageName="com.snowmerak.pocket-manager"
+        PackageDisplayName="Pocket Manager"
         PublisherName="CN=snowmerak"
         PublisherDisplayName="snowmerak"
         Version="0.1.0.0"
-        PackageDescription="Pocket Viewer desktop app">
+        PackageDescription="Pocket Manager desktop app">
         <Capabilities>
             <Capability Name="runFullTrust" />
             
         </Capabilities>
         <Applications>
             <Application
-                Id="com.snowmerak.pocket-viewer"
-                Description="Pocket Viewer desktop app"
-                DisplayName="Pocket Viewer"
-                ExecutableName="pocket-viewer.exe"
+                Id="com.snowmerak.pocket-manager"
+                Description="Pocket Manager desktop app"
+                DisplayName="Pocket Manager"
+                ExecutableName="pocket-manager.exe"
                 EntryPoint="Windows.FullTrustApplication">
                 
             </Application>
@@ -41,13 +41,13 @@
         </Dependencies>
         <Properties>
             <Framework>false</Framework>
-            <DisplayName>Pocket Viewer</DisplayName>
+            <DisplayName>Pocket Manager</DisplayName>
             <PublisherDisplayName>snowmerak</PublisherDisplayName>
-            <Description>Pocket Viewer desktop app</Description>
+            <Description>Pocket Manager desktop app</Description>
             <Logo>Assets\AppIcon.png</Logo>
         </Properties>
     </PackageInformation>
-    <SaveLocation PackagePath="pocket-viewer.msix" />
+    <SaveLocation PackagePath="pocket-manager.msix" />
     <PackageIntegrity>
         <CertificatePath></CertificatePath>
     </PackageIntegrity>

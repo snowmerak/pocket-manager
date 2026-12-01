@@ -31,8 +31,9 @@ type tiinyClient struct {
 }
 
 type tiinyMultipart struct {
-	body        *bytes.Buffer
-	contentType string
+	body          io.Reader
+	contentType   string
+	contentLength int64
 }
 
 func newTiinyHTTPClient() *http.Client {
@@ -66,11 +67,13 @@ func (c tiinyClient) requestWithHeaders(ctx context.Context, method, path, host 
 	}
 	var body io.Reader
 	var contentType string
+	var contentLength int64
 	switch value := payload.(type) {
 	case nil:
 	case tiinyMultipart:
 		body = value.body
 		contentType = value.contentType
+		contentLength = value.contentLength
 	default:
 		data, err := json.Marshal(payload)
 		if err != nil {
@@ -94,6 +97,9 @@ func (c tiinyClient) requestWithHeaders(ctx context.Context, method, path, host 
 	}
 	if contentType != "" {
 		req.Header.Set("Content-Type", contentType)
+	}
+	if contentLength > 0 {
+		req.ContentLength = contentLength
 	}
 	response, err := c.http.Do(req)
 	if err != nil {
@@ -130,7 +136,11 @@ func isTimeout(err error) bool {
 type tiinyObject = map[string]json.RawMessage
 
 func (c tiinyClient) json(ctx context.Context, method, path, host string, payload any) (json.RawMessage, error) {
-	content, err := c.readJSON(ctx, method, path, host, payload)
+	return c.jsonWithHeaders(ctx, method, path, host, payload, nil)
+}
+
+func (c tiinyClient) jsonWithHeaders(ctx context.Context, method, path, host string, payload any, headers http.Header) (json.RawMessage, error) {
+	content, err := c.readJSONWithHeaders(ctx, method, path, host, payload, headers)
 	if err != nil {
 		return nil, err
 	}
@@ -141,7 +151,11 @@ func (c tiinyClient) json(ctx context.Context, method, path, host string, payloa
 }
 
 func (c tiinyClient) readJSON(ctx context.Context, method, path, host string, payload any) (json.RawMessage, error) {
-	response, err := c.request(ctx, method, path, host, payload)
+	return c.readJSONWithHeaders(ctx, method, path, host, payload, nil)
+}
+
+func (c tiinyClient) readJSONWithHeaders(ctx context.Context, method, path, host string, payload any, headers http.Header) (json.RawMessage, error) {
+	response, err := c.requestWithHeaders(ctx, method, path, host, payload, headers)
 	if err != nil {
 		return nil, err
 	}

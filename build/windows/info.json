@@ -6,10 +6,10 @@
 		"0409": {
 			"ProductVersion": "0.1.0",
 			"CompanyName": "snowmerak",
-			"FileDescription": "Pocket Viewer desktop app",
+			"FileDescription": "Pocket Manager desktop app",
 			"LegalCopyright": "Copyright (c) snowmerak",
-			"ProductName": "Pocket Viewer",
-			"Comments": "Pocket Viewer desktop app"
+			"ProductName": "Pocket Manager",
+			"Comments": "Pocket Manager desktop app"
 		}
 	}
 }

@@ -7,7 +7,7 @@
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
+    --font-sans: "Geist Variable", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -32,6 +32,7 @@
     --color-secondary-foreground: var(--secondary-foreground);
     --color-secondary: var(--secondary);
     --color-primary-foreground: var(--primary-foreground);
+    --color-primary-fill: var(--primary-fill);
     --color-primary: var(--primary);
     --color-popover-foreground: var(--popover-foreground);
     --color-popover: var(--popover);
@@ -49,73 +50,92 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    color-scheme: light;
+    --background: #f5f7fb;
+    --foreground: #18243a;
+    --card: #ffffff;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --primary: var(--palette-ink);
+    --primary-fill: var(--palette-pastel);
+    --primary-foreground: #142038;
+    --secondary: color-mix(in srgb, var(--palette-pastel) 36%, var(--card));
+    --secondary-foreground: var(--primary);
+    --muted: #edf1f7;
+    --muted-foreground: #536178;
+    --accent: color-mix(in srgb, var(--palette-pastel) 24%, var(--card));
+    --accent-foreground: var(--foreground);
+    --destructive: #b42735;
+    --border: #d8dfeb;
+    --input: #bfcadd;
+    --ring: var(--primary);
+    --sidebar: #f0f3f9;
+    --chart-1: var(--primary);
+    --chart-2: #127e84;
+    --chart-3: #9a661e;
+    --chart-4: #774fc0;
+    --chart-5: #b64c76;
+    --chart-other: #67768c;
+    --chart-blue: #3163a5;
+    --connection-online: #188259;
+    --connection-offline: #77859a;
+    --image-mark: color-mix(in srgb, var(--primary), var(--palette-pastel) 35%);
+    --meter-track: #dce4f0;
+    --storage-containers: #657893;
+    --storage-used: #475977;
+    --storage-available: #dbe3ef;
+    --storage-unaccounted: #a7b3c7;
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary-fill);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--secondary);
+    --sidebar-accent-foreground: var(--secondary-foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
 }
 
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+:root.dark {
+    color-scheme: dark;
+    --background: #111724;
+    --foreground: #edf2fc;
+    --card: #1b2433;
+    --popover: #212d40;
+    --primary: var(--palette-pastel);
+    --secondary: color-mix(in srgb, var(--palette-pastel) 23%, var(--card));
+    --muted: #232f42;
+    --muted-foreground: #a6b5ce;
+    --accent: color-mix(in srgb, var(--palette-pastel) 14%, var(--card));
+    --destructive: #ff929b;
+    --border: #364359;
+    --input: #64748d;
+    --sidebar: #151d2b;
+    --chart-2: #58bfc2;
+    --chart-3: #e0ad69;
+    --chart-4: #bd9dfa;
+    --chart-5: #ef94b8;
+    --chart-other: #8293ac;
+    --chart-blue: #86aff0;
+    --connection-online: #54ce9b;
+    --connection-offline: #8e9ab0;
+    --meter-track: #303d54;
+    --storage-containers: #8291a9;
+    --storage-used: #a7b3c6;
+    --storage-available: #303d54;
+    --storage-unaccounted: #596b86;
 }
+
+:root, [data-palette="blue"] { --palette-pastel: #a8baff; --palette-ink: #2947a7; }
+[data-palette="lavender"] { --palette-pastel: #d2baf6; --palette-ink: #633ca0; }
+[data-palette="mint"] { --palette-pastel: #9bddc4; --palette-ink: #17634f; }
+[data-palette="rose"] { --palette-pastel: #f1b6c9; --palette-ink: #963c60; }
+[data-palette="apricot"] { --palette-pastel: #f2c19d; --palette-ink: #925022; }
+
+:root[data-palette="lavender"] { --chart-4: var(--chart-blue); }
+:root[data-palette="mint"] { --chart-2: var(--chart-blue); }
+:root[data-palette="rose"] { --chart-5: var(--chart-blue); }
+:root[data-palette="apricot"] { --chart-3: var(--chart-blue); }
 
 @layer base {
   * {

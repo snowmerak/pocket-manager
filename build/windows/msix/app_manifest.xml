@@ -8,15 +8,15 @@
   IgnorableNamespaces="uap3">
   
   <Identity 
-    Name="com.snowmerak.pocket-viewer"
+    Name="com.snowmerak.pocket-manager"
     Publisher="CN=snowmerak"
     Version="0.1.0.0" 
     ProcessorArchitecture="arm64" />
   
   <Properties>
-    <DisplayName>Pocket Viewer</DisplayName>
+    <DisplayName>Pocket Manager</DisplayName>
     <PublisherDisplayName>snowmerak</PublisherDisplayName>
-    <Description>Pocket Viewer desktop app</Description>
+    <Description>Pocket Manager desktop app</Description>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
   
@@ -29,10 +29,10 @@
   </Resources>
   
   <Applications>
-    <Application Id="com.snowmerak.pocket-viewer" Executable="pocket-viewer.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="com.snowmerak.pocket-manager" Executable="pocket-manager.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Pocket Viewer"
-        Description="Pocket Viewer desktop app"
+        DisplayName="Pocket Manager"
+        Description="Pocket Manager desktop app"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
@@ -41,7 +41,7 @@
       </uap:VisualElements>
       
       <Extensions>
-        <desktop:Extension Category="windows.fullTrustProcess" Executable="pocket-viewer.exe" />
+        <desktop:Extension Category="windows.fullTrustProcess" Executable="pocket-manager.exe" />
         
         
       </Extensions>

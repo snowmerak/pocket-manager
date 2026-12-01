@@ -10,7 +10,7 @@ import { Meter, Notice, Segmented, errorMessage, formatStorageSize, tiiny, useTi
 
 const scopes = [["store", "스토어"], ["downloads", "다운로드"], ["downloaded", "다운로드됨"], ["loaded", "로드됨"]]
 const fetchStore = () => tiiny.Models("store")
-const fetchDownloaded = () => tiiny.Models("downloaded")
+export const fetchDownloaded = () => tiiny.Models("downloaded")
 const fetchModelStorage = () => tiiny.ModelStorage()
 export const fetchLoaded = () => tiiny.Models("loaded")
 const fetchDownloads = () => tiiny.Models("downloads")

@@ -1,13 +1,13 @@
 [Desktop Entry]
 Version=1.0
-Name=Pocket Viewer
-Comment=Pocket Viewer desktop app
+Name=Pocket Manager
+Comment=Pocket Manager desktop app
 # The Exec line includes %u to pass the URL to the application
-Exec=/usr/local/bin/pocket-viewer.exe %u
+Exec=/usr/local/bin/pocket-manager %u
 Terminal=false
 Type=Application
-Icon=pocket-viewer.exe
+Icon=pocket-manager
 Categories=Utility;
-StartupWMClass=pocket-viewer.exe
+StartupWMClass=pocket-manager
 
  

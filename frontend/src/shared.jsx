@@ -2,9 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { CircleAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { TiinyService } from "../bindings/github.com/snowmerak/pocket-viewer"
+import { TiinyService } from "../bindings/github.com/snowmerak/pocket-manager"
 
 export const tiiny = TiinyService
+
+export function isChatModel(model) {
+  const type = model.type?.toLowerCase().replace(/[_-]/g, " ") ?? ""
+  return !type || /text.*(generation|to text)|llm|chat|vision language/.test(type)
+}
 
 const storageNumber = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 })
 

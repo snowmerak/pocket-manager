@@ -9,6 +9,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 type TiinyConnection struct {
@@ -19,6 +21,7 @@ type TiinyConnection struct {
 
 type tiinySession struct {
 	client          tiinyClient
+	deviceID        string
 	ctx             context.Context
 	close           context.CancelFunc
 	generated       map[string]*generatedMedia
@@ -27,6 +30,7 @@ type tiinySession struct {
 
 type TiinyService struct {
 	http         *http.Client
+	window       application.Window
 	connection   sync.Mutex
 	modelChanges sync.Mutex
 	mu           sync.Mutex
@@ -89,7 +93,7 @@ func (s *TiinyService) Connect(ctx context.Context, input TiinyConnection) (Tiin
 	if s.session != nil {
 		s.session.close()
 	}
-	s.session = &tiinySession{client: client, ctx: sessionContext, close: closeSession, apiKeyAvailable: device.APIKeyAvailable}
+	s.session = &tiinySession{client: client, deviceID: device.ID, ctx: sessionContext, close: closeSession, apiKeyAvailable: device.APIKeyAvailable}
 	s.mu.Unlock()
 	return device, nil
 }

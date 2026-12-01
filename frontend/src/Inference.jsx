@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Decision, Embeddings, SpeechInference, TextToSpeech } from "./InferenceTools"
 import { ImageGeneration, VideoGeneration } from "./MediaGeneration"
 import { fetchLoaded } from "./Models"
-import { Notice, Segmented, errorMessage, fileDataURL, tiiny, useTiinyQuery } from "./shared"
+import { Notice, Segmented, errorMessage, fileDataURL, isChatModel, tiiny, useTiinyQuery } from "./shared"
 
 const modes = [
   ["chat", "채팅"], ["ocr", "OCR"], ["image", "이미지 생성"], ["video", "비디오 생성"],
@@ -31,7 +31,7 @@ function eligible(model, mode) {
     case "tts": return /text to speech|speech synthesis|\btts\b/.test(type) && !qwenVoiceClone.test(model.id)
     case "voice": return qwenVoiceClone.test(model.id)
     case "asr": return /\basr\b|(?:audio|speech) to text|transcription/.test(type) || /\basr\b/i.test(model.id)
-    default: return !type || /text.*(generation|to text)|llm|chat|vision language/.test(type)
+    default: return isChatModel(model)
   }
 }
 

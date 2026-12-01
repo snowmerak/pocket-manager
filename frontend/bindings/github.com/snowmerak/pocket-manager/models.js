@@ -48,6 +48,52 @@ export class TiinyASRRequest {
     }
 }
 
+export class TiinyAgentUsage {
+    /**
+     * Creates a new TiinyAgentUsage instance.
+     * @param {Partial<TiinyAgentUsage>} [$$source = {}] - The source object to create the TiinyAgentUsage.
+     */
+    constructor($$source = {}) {
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("totalTokens" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["totalTokens"] = 0;
+        }
+        if (!("models" in $$source)) {
+            /**
+             * @member
+             * @type {{ [_ in string]?: number }}
+             */
+            this["models"] = {};
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyAgentUsage instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyAgentUsage}
+     */
+    static createFrom($$source = {}) {
+        const $$createField2_0 = $$createType0;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("models" in $$parsedSource) {
+            $$parsedSource["models"] = $$createField2_0($$parsedSource["models"]);
+        }
+        return new TiinyAgentUsage(/** @type {Partial<TiinyAgentUsage>} */($$parsedSource));
+    }
+}
+
 export class TiinyChatDelta {
     /**
      * Creates a new TiinyChatDelta instance.
@@ -225,8 +271,8 @@ export class TiinyDecisionAnswer {
      * @returns {TiinyDecisionAnswer}
      */
     static createFrom($$source = {}) {
-        const $$createField4_0 = $$createType0;
-        const $$createField5_0 = $$createType1;
+        const $$createField4_0 = $$createType1;
+        const $$createField5_0 = $$createType0;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("legend" in $$parsedSource) {
             $$parsedSource["legend"] = $$createField4_0($$parsedSource["legend"]);
@@ -1317,6 +1363,288 @@ export class TiinyTask {
     }
 }
 
+export class TiinyUsageDay {
+    /**
+     * Creates a new TiinyUsageDay instance.
+     * @param {Partial<TiinyUsageDay>} [$$source = {}] - The source object to create the TiinyUsageDay.
+     */
+    constructor($$source = {}) {
+        if (!("date" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["date"] = "";
+        }
+        if (!("models" in $$source)) {
+            /**
+             * @member
+             * @type {{ [_ in string]?: number }}
+             */
+            this["models"] = {};
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyUsageDay instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyUsageDay}
+     */
+    static createFrom($$source = {}) {
+        const $$createField1_0 = $$createType0;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("models" in $$parsedSource) {
+            $$parsedSource["models"] = $$createField1_0($$parsedSource["models"]);
+        }
+        return new TiinyUsageDay(/** @type {Partial<TiinyUsageDay>} */($$parsedSource));
+    }
+}
+
+export class TiinyUsageStatistics {
+    /**
+     * Creates a new TiinyUsageStatistics instance.
+     * @param {Partial<TiinyUsageStatistics>} [$$source = {}] - The source object to create the TiinyUsageStatistics.
+     */
+    constructor($$source = {}) {
+        if (!("days" in $$source)) {
+            /**
+             * @member
+             * @type {TiinyUsageDay[]}
+             */
+            this["days"] = [];
+        }
+        if (!("agents" in $$source)) {
+            /**
+             * @member
+             * @type {TiinyAgentUsage[]}
+             */
+            this["agents"] = [];
+        }
+        if (!("weeklyError" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["weeklyError"] = "";
+        }
+        if (!("agentsError" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["agentsError"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyUsageStatistics instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyUsageStatistics}
+     */
+    static createFrom($$source = {}) {
+        const $$createField0_0 = $$createType23;
+        const $$createField1_0 = $$createType25;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("days" in $$parsedSource) {
+            $$parsedSource["days"] = $$createField0_0($$parsedSource["days"]);
+        }
+        if ("agents" in $$parsedSource) {
+            $$parsedSource["agents"] = $$createField1_0($$parsedSource["agents"]);
+        }
+        return new TiinyUsageStatistics(/** @type {Partial<TiinyUsageStatistics>} */($$parsedSource));
+    }
+}
+
+export class TiinyVaultFile {
+    /**
+     * Creates a new TiinyVaultFile instance.
+     * @param {Partial<TiinyVaultFile>} [$$source = {}] - The source object to create the TiinyVaultFile.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["id"] = "";
+        }
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("bytes" in $$source)) {
+            /**
+             * @member
+             * @type {number | null}
+             */
+            this["bytes"] = null;
+        }
+        if (!("index" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["index"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyVaultFile instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyVaultFile}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyVaultFile(/** @type {Partial<TiinyVaultFile>} */($$parsedSource));
+    }
+}
+
+export class TiinyVaultMatch {
+    /**
+     * Creates a new TiinyVaultMatch instance.
+     * @param {Partial<TiinyVaultMatch>} [$$source = {}] - The source object to create the TiinyVaultMatch.
+     */
+    constructor($$source = {}) {
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("text" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["text"] = "";
+        }
+        if (!("timestamp" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["timestamp"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyVaultMatch instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyVaultMatch}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyVaultMatch(/** @type {Partial<TiinyVaultMatch>} */($$parsedSource));
+    }
+}
+
+export class TiinyVaultPage {
+    /**
+     * Creates a new TiinyVaultPage instance.
+     * @param {Partial<TiinyVaultPage>} [$$source = {}] - The source object to create the TiinyVaultPage.
+     */
+    constructor($$source = {}) {
+        if (!("files" in $$source)) {
+            /**
+             * @member
+             * @type {TiinyVaultFile[]}
+             */
+            this["files"] = [];
+        }
+        if (!("offset" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["offset"] = 0;
+        }
+        if (!("limit" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["limit"] = 0;
+        }
+        if (!("total" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["total"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyVaultPage instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyVaultPage}
+     */
+    static createFrom($$source = {}) {
+        const $$createField0_0 = $$createType27;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("files" in $$parsedSource) {
+            $$parsedSource["files"] = $$createField0_0($$parsedSource["files"]);
+        }
+        return new TiinyVaultPage(/** @type {Partial<TiinyVaultPage>} */($$parsedSource));
+    }
+}
+
+export class TiinyVaultSummary {
+    /**
+     * Creates a new TiinyVaultSummary instance.
+     * @param {Partial<TiinyVaultSummary>} [$$source = {}] - The source object to create the TiinyVaultSummary.
+     */
+    constructor($$source = {}) {
+        if (!("time" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["time"] = "";
+        }
+        if (!("model" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["model"] = "";
+        }
+        if (!("enabled" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["enabled"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyVaultSummary instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyVaultSummary}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyVaultSummary(/** @type {Partial<TiinyVaultSummary>} */($$parsedSource));
+    }
+}
+
 export class TiinyVideoJob {
     /**
      * Creates a new TiinyVideoJob instance.
@@ -1557,3 +1885,9 @@ const $$createType18 = TiinyTask.createFrom;
 const $$createType19 = $Create.Array($$createType18);
 const $$createType20 = TiinyStorageCategory.createFrom;
 const $$createType21 = $Create.Array($$createType20);
+const $$createType22 = TiinyUsageDay.createFrom;
+const $$createType23 = $Create.Array($$createType22);
+const $$createType24 = TiinyAgentUsage.createFrom;
+const $$createType25 = $Create.Array($$createType24);
+const $$createType26 = TiinyVaultFile.createFrom;
+const $$createType27 = $Create.Array($$createType26);

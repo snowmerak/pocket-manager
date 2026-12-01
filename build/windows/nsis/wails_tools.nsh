@@ -5,13 +5,13 @@
 !include "FileFunc.nsh"
 
 !ifndef INFO_PROJECTNAME
-    !define INFO_PROJECTNAME "pocket-viewer"
+    !define INFO_PROJECTNAME "pocket-manager"
 !endif
 !ifndef INFO_COMPANYNAME
     !define INFO_COMPANYNAME "snowmerak"
 !endif
 !ifndef INFO_PRODUCTNAME
-    !define INFO_PRODUCTNAME "Pocket Viewer"
+    !define INFO_PRODUCTNAME "Pocket Manager"
 !endif
 !ifndef INFO_PRODUCTVERSION
     !define INFO_PRODUCTVERSION "0.1.0"

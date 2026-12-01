@@ -1,24 +1,39 @@
-import { useState } from "react"
-import { Box, Cpu, LogOut, MessageSquare, Monitor } from "lucide-react"
+import { useLayoutEffect, useRef, useState } from "react"
+import { Archive, Box, ChartNoAxesColumn, Cpu, LogOut, MessageSquare, Monitor, Moon, Settings as SettingsIcon, Sun } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Devices, DeviceStatus } from "./Devices"
 import { Models } from "./Models"
 import { Inference } from "./Inference"
+import { Settings } from "./Settings"
+import { Statistics } from "./Statistics"
+import { Vault } from "./Vault"
 import { Notice, tiiny, errorMessage } from "./shared"
+import { useTheme } from "./theme"
 
+const appName = "Pocket Manager"
 const pages = [
   { id: "devices", name: "장치", icon: Monitor },
   { id: "models", name: "모델", icon: Box },
   { id: "inference", name: "추론", icon: MessageSquare },
+  { id: "vault", name: "Vault", icon: Archive },
+  { id: "statistics", name: "통계", icon: ChartNoAxesColumn },
+  { id: "settings", name: "설정", icon: SettingsIcon },
 ]
 
 export default function App() {
+  const appearance = useTheme()
+  const { dark, selectTheme } = appearance
   const [page, setPage] = useState("devices")
   const [device, setDevice] = useState(null)
   const [disconnecting, setDisconnecting] = useState(false)
   const [lastAddress, setLastAddress] = useState("")
   const [powerMessage, setPowerMessage] = useState("")
   const [error, setError] = useState("")
+  const content = useRef(null)
+
+  useLayoutEffect(() => {
+    content.current.scrollTop = 0
+  }, [page, device])
 
   async function disconnect() {
     setDisconnecting(true)
@@ -27,7 +42,7 @@ export default function App() {
       await tiiny.Disconnect()
       setLastAddress(device.addresses[0])
       setDevice(null)
-      setPage("devices")
+      setPage((current) => current === "settings" ? current : "devices")
     } catch (error) {
       setError(errorMessage(error))
     } finally {
@@ -52,14 +67,27 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div className="brand"><span className="brand-icon"><Cpu size={19} /></span>Pocket Viewer</div>
-        <div className="connection-indicator" role="status">
-          <span className={device ? "connection-dot connected" : "connection-dot"} />
-          <span>{device ? `연결됨 · ${device.addresses[0]}` : "연결되지 않음"}</span>
+        <div className="brand"><span className="brand-icon"><Cpu size={19} aria-hidden="true" /></span>{appName}</div>
+        <div className="header-actions">
+          <div className="connection-indicator" role="status">
+            <span className={device ? "connection-dot connected" : "connection-dot"} aria-hidden="true" />
+            {device ? (
+              <div className="connection-details">
+                <span className="sr-only">연결된 장치</span>
+                <span className="connection-device" title={device.name}>{device.name}</span>
+                <span className="connection-separator" aria-hidden="true">·</span>
+                <span className="connection-address" title={device.addresses[0]}>{device.addresses[0]}</span>
+              </div>
+            ) : <span>연결 안됨</span>}
+          </div>
+          <Button variant="outline" size="icon" aria-label="다크 모드" aria-pressed={dark}
+            title={dark ? "라이트 모드로 전환" : "다크 모드로 전환"} onClick={() => selectTheme(dark ? "light" : "dark")}>
+            {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+          </Button>
         </div>
       </header>
       <aside className="app-sidebar">
-        <nav aria-label="Pocket Viewer">
+        <nav aria-label={appName}>
           {pages.map(({ id, name, icon: Icon }) => (
             <button key={id} type="button" className="nav-item" aria-current={page === id ? "page" : undefined} onClick={() => setPage(id)}>
               <Icon size={19} aria-hidden="true" />
@@ -76,26 +104,31 @@ export default function App() {
           </div>
         )}
       </aside>
-      <main className="workspace">
-        {error && <Notice>{error}</Notice>}
-        {powerMessage && <p className="operation-status" role="status">{powerMessage}</p>}
-        {device ? (
-          <>
-            <div hidden={page !== "devices"}><DeviceStatus device={device} active={page === "devices"} onPowerAccepted={onPowerAccepted} /></div>
-            <div hidden={page !== "models"}><Models active={page === "models"} /></div>
-            <div hidden={page !== "inference"}><Inference active={page === "inference"} /></div>
-          </>
-        ) : page === "devices" ? (
-          <Devices onConnect={onConnect} initialAddress={lastAddress} />
-        ) : (
-          <>
-            <h1>{pages.find(({ id }) => page === id).name}</h1>
-            <div className="surface empty-state">
-              <p>Tiiny 장치에 연결하면 이 화면을 사용할 수 있습니다.</p>
-              <Button onClick={() => setPage("devices")}>장치 연결</Button>
-            </div>
-          </>
-        )}
+      <main className="workspace-scroll" ref={content} tabIndex={0} aria-label="본문">
+        <div className="workspace">
+          {error && <Notice>{error}</Notice>}
+          {powerMessage && <p className="operation-status" role="status">{powerMessage}</p>}
+          {page === "settings" && <Settings appearance={appearance} />}
+          {device ? (
+            <>
+              <div hidden={page !== "devices"}><DeviceStatus device={device} active={page === "devices"} onPowerAccepted={onPowerAccepted} /></div>
+              <div hidden={page !== "models"}><Models active={page === "models"} /></div>
+              <div hidden={page !== "inference"}><Inference active={page === "inference"} /></div>
+              <div hidden={page !== "vault"}><Vault active={page === "vault"} /></div>
+              <div hidden={page !== "statistics"}><Statistics active={page === "statistics"} /></div>
+            </>
+          ) : page === "devices" ? (
+            <Devices onConnect={onConnect} initialAddress={lastAddress} />
+          ) : page !== "settings" && (
+            <>
+              <h1>{pages.find(({ id }) => page === id).name}</h1>
+              <div className="surface empty-state">
+                <p>Tiiny 장치에 연결하면 이 화면을 사용할 수 있습니다.</p>
+                <Button onClick={() => setPage("devices")}>장치 연결</Button>
+              </div>
+            </>
+          )}
+        </div>
       </main>
     </div>
   )

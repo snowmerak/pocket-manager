@@ -45,7 +45,7 @@ func (s *TiinyService) Scan(ctx context.Context) ([]TiinyDevice, error) {
 	if err != nil {
 		return nil, err
 	}
-	directory, err := os.MkdirTemp("", "pocket-viewer-scan-")
+	directory, err := os.MkdirTemp("", "pocket-manager-scan-")
 	if err != nil {
 		return nil, errors.New("장치 검색을 준비할 수 없습니다.")
 	}

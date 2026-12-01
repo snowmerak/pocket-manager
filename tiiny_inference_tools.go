@@ -305,7 +305,7 @@ func (s *TiinyService) Transcribe(ctx context.Context, request TiinyASRRequest) 
 		return "", err
 	}
 	defer done()
-	raw, err := client.json(ctx, http.MethodPost, "/v1/audio/transcriptions", "", tiinyMultipart{&body, form.FormDataContentType()})
+	raw, err := client.json(ctx, http.MethodPost, "/v1/audio/transcriptions", "", tiinyMultipart{body: &body, contentType: form.FormDataContentType()})
 	if err != nil {
 		return "", err
 	}

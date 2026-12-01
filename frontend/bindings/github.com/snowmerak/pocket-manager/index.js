@@ -9,6 +9,7 @@ export {
 
 export {
     TiinyASRRequest,
+    TiinyAgentUsage,
     TiinyChatDelta,
     TiinyChatResult,
     TiinyConnection,
@@ -35,6 +36,12 @@ export {
     TiinyStorage,
     TiinyStorageCategory,
     TiinyTask,
+    TiinyUsageDay,
+    TiinyUsageStatistics,
+    TiinyVaultFile,
+    TiinyVaultMatch,
+    TiinyVaultPage,
+    TiinyVaultSummary,
     TiinyVideoJob,
     TiinyVideoRequest,
     TiinyVoiceCloneRequest
