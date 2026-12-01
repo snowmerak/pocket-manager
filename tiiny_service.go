@@ -21,6 +21,8 @@ type tiinySession struct {
 	client tiinyClient
 	ctx    context.Context
 	close  context.CancelFunc
+	image  *generatedMedia
+	audio  *generatedMedia
 }
 
 type TiinyService struct {
@@ -100,16 +102,24 @@ func (s *TiinyService) Disconnect() {
 }
 
 func (s *TiinyService) operation(ctx context.Context, timeout time.Duration) (tiinyClient, context.Context, func(), error) {
+	session, ctx, done, err := s.sessionOperation(ctx, timeout)
+	if err != nil {
+		return tiinyClient{}, nil, nil, err
+	}
+	return session.client, ctx, done, nil
+}
+
+func (s *TiinyService) sessionOperation(ctx context.Context, timeout time.Duration) (*tiinySession, context.Context, func(), error) {
 	s.mu.Lock()
 	session := s.session
 	s.mu.Unlock()
 	if session == nil {
-		return tiinyClient{}, nil, nil, errors.New("먼저 Tiiny 장치를 연결하세요.")
+		return nil, nil, nil, errors.New("먼저 Tiiny 장치를 연결하세요.")
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	stop := context.AfterFunc(session.ctx, cancel)
 	if session.ctx.Err() != nil {
 		cancel()
 	}
-	return session.client, ctx, func() { stop(); cancel() }, nil
+	return session, ctx, func() { stop(); cancel() }, nil
 }

@@ -6,6 +6,15 @@ import { TiinyService } from "../bindings/github.com/snowmerak/pocket-viewer"
 
 export const tiiny = TiinyService
 
+export function fileDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(new Error("파일을 읽을 수 없습니다."))
+    reader.readAsDataURL(file)
+  })
+}
+
 export function errorMessage(error) {
   const message = error?.message || (typeof error === "string" ? error : "")
   if (message === "context deadline exceeded") return "Tiiny 응답 시간이 초과됐습니다."

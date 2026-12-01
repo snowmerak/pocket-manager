@@ -3,19 +3,34 @@ import { Events } from "@wailsio/runtime"
 import { Image, LoaderCircle, MessageSquare, RefreshCw, ScanText, Send, Square, Trash2, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { Decision, Embeddings, SpeechInference } from "./InferenceTools"
+import { ImageGeneration, VideoGeneration } from "./MediaGeneration"
 import { fetchLoaded } from "./Models"
-import { Notice, Segmented, errorMessage, tiiny, useTiinyQuery } from "./shared"
+import { Notice, Segmented, errorMessage, fileDataURL, tiiny, useTiinyQuery } from "./shared"
 
-const modes = [["chat", "채팅"], ["ocr", "OCR"]]
+const modes = [
+  ["chat", "채팅"], ["ocr", "OCR"], ["image", "이미지 생성"], ["video", "비디오 생성"],
+  ["decision", "Decision"], ["embedding", "임베딩"], ["voice", "음성 복제"], ["asr", "ASR"],
+]
+const modelLabels = {
+  chat: "텍스트 생성", ocr: "OCR", image: "이미지 생성", video: "비디오 생성",
+  decision: "텍스트 분류 (Jev)", embedding: "임베딩", voice: "Qwen3-TTS Base", asr: "음성 인식 (ASR)",
+}
 const ocrModes = [["text", "문자 인식"], ["layout", "문서 레이아웃"]]
 const imageTypes = ["image/png", "image/jpeg", "image/webp"]
 
 function eligible(model, mode) {
-  if (!model.type) return true
-  const type = model.type.toLowerCase().replace(/[_-]/g, " ")
-  return mode === "chat"
-    ? /text.*(generation|to text)|llm|chat|vision language/.test(type)
-    : /ocr|layout|text recognition/.test(type) || /ocr|layout/.test(model.id.toLowerCase())
+  const type = model.type?.toLowerCase().replace(/[_-]/g, " ") ?? ""
+  switch (mode) {
+    case "image": return /text to image|image generation/.test(type)
+    case "video": return /to video|video generation/.test(type)
+    case "ocr": return !type || /ocr|layout|text recognition/.test(type) || /ocr|layout/.test(model.id.toLowerCase())
+    case "decision": return /classification|decision/.test(type) || /^vllm-sr\/d3-/i.test(model.id)
+    case "embedding": return /embedding|feature extraction/.test(type) || /embedding/i.test(model.id)
+    case "voice": return /^qwen\/qwen3-tts-.+-base$/i.test(model.id)
+    case "asr": return /\basr\b|(?:audio|speech) to text|transcription/.test(type) || /\basr\b/i.test(model.id)
+    default: return !type || /text.*(generation|to text)|llm|chat|vision language/.test(type)
+  }
 }
 
 export function Inference({ active }) {
@@ -27,6 +42,11 @@ export function Inference({ active }) {
   const choices = compatible.filter((model) => !model.loading)
   const waitingForModel = compatible.some((model) => model.loading)
   const model = choices.find(({ id }) => id === selected[mode])?.id ?? choices[0]?.id ?? ""
+  const modelForMode = (kind) => {
+    if (kind === mode) return model
+    const candidates = (loaded.data ?? []).filter((model) => !model.loading && eligible(model, kind))
+    return candidates.find(({ id }) => id === selected[kind])?.id ?? candidates[0]?.id ?? ""
+  }
 
   return (
     <>
@@ -45,9 +65,15 @@ export function Inference({ active }) {
         </label>
         <Segmented label="추론 방식" options={modes} value={mode} onChange={setMode} disabled={busy} />
       </div>
-      {!model && !loaded.loading && !loaded.error && <p className="quiet inference-help">{waitingForModel ? "로드가 끝나면 모델을 선택할 수 있습니다." : `모델 화면에서 ${mode === "chat" ? "텍스트 생성" : "OCR"} 모델을 로드하세요.`}</p>}
+      {!model && !loaded.loading && !loaded.error && <p className="quiet inference-help">{waitingForModel ? "로드가 끝나면 모델을 선택할 수 있습니다." : `모델 화면에서 ${modelLabels[mode]} 모델을 로드하세요.`}</p>}
       <div hidden={mode !== "chat"}><Chat model={mode === "chat" ? model : ""} onBusy={setBusy} /></div>
       <div hidden={mode !== "ocr"}><OCR model={mode === "ocr" ? model : ""} onBusy={setBusy} /></div>
+      <div hidden={mode !== "image"}><ImageGeneration model={modelForMode("image")} active={active && mode === "image"} onBusy={setBusy} /></div>
+      <div hidden={mode !== "video"}><VideoGeneration model={modelForMode("video")} active={active && mode === "video"} onBusy={setBusy} /></div>
+      <div hidden={mode !== "decision"}><Decision model={modelForMode("decision")} onBusy={setBusy} /></div>
+      <div hidden={mode !== "embedding"}><Embeddings model={modelForMode("embedding")} onBusy={setBusy} /></div>
+      <div hidden={mode !== "voice"}><SpeechInference kind="voice" model={modelForMode("voice")} onBusy={setBusy} /></div>
+      <div hidden={mode !== "asr"}><SpeechInference kind="asr" model={modelForMode("asr")} onBusy={setBusy} /></div>
     </>
   )
 }
@@ -156,15 +182,6 @@ function Chat({ model, onBusy }) {
       </form>
     </section>
   )
-}
-
-function fileDataURL(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result)
-    reader.onerror = () => reject(new Error("이미지 파일을 읽을 수 없습니다."))
-    reader.readAsDataURL(file)
-  })
 }
 
 function OCR({ model, onBusy }) {

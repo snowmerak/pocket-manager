@@ -21,7 +21,7 @@ func main() {
 		Name:        "Pocket Viewer",
 		Description: "Pocket Viewer desktop app",
 		Services:    []application.Service{application.NewService(service)},
-		Assets:      application.AssetOptions{Handler: application.AssetFileServerFS(assets)},
+		Assets:      application.AssetOptions{Handler: application.AssetFileServerFS(assets), Middleware: service.mediaAssets},
 		Mac:         application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: true},
 	})
 

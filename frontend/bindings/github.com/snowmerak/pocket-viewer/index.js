@@ -8,15 +8,28 @@ export {
 };
 
 export {
+    TiinyASRRequest,
     TiinyChatDelta,
     TiinyChatResult,
     TiinyConnection,
+    TiinyDecisionAnswer,
+    TiinyDecisionQuestion,
+    TiinyDecisionRequest,
+    TiinyDecisionResult,
     TiinyDevice,
+    TiinyEmbedding,
+    TiinyEmbeddingResult,
+    TiinyImageRequest,
+    TiinyMediaOptions,
+    TiinyMediaSize,
     TiinyMessage,
     TiinyMetrics,
     TiinyModel,
     TiinyOCRBox,
     TiinyOCRResult,
     TiinyStatus,
-    TiinyTask
+    TiinyTask,
+    TiinyVideoJob,
+    TiinyVideoRequest,
+    TiinyVoiceCloneRequest
 } from "./models.js";

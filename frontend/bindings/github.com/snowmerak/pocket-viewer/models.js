@@ -6,6 +6,48 @@
 // @ts-ignore: Unused imports
 import { Create as $Create } from "@wailsio/runtime";
 
+export class TiinyASRRequest {
+    /**
+     * Creates a new TiinyASRRequest instance.
+     * @param {Partial<TiinyASRRequest>} [$$source = {}] - The source object to create the TiinyASRRequest.
+     */
+    constructor($$source = {}) {
+        if (!("model" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["model"] = "";
+        }
+        if (!("filename" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["filename"] = "";
+        }
+        if (!("audio" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["audio"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyASRRequest instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyASRRequest}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyASRRequest(/** @type {Partial<TiinyASRRequest>} */($$parsedSource));
+    }
+}
+
 export class TiinyChatDelta {
     /**
      * Creates a new TiinyChatDelta instance.
@@ -118,6 +160,208 @@ export class TiinyConnection {
     }
 }
 
+export class TiinyDecisionAnswer {
+    /**
+     * Creates a new TiinyDecisionAnswer instance.
+     * @param {Partial<TiinyDecisionAnswer>} [$$source = {}] - The source object to create the TiinyDecisionAnswer.
+     */
+    constructor($$source = {}) {
+        if (!("type" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["type"] = "";
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {string | undefined}
+             */
+            this["choice"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {number | null | undefined}
+             */
+            this["score"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {number | null | undefined}
+             */
+            this["noul"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {{ [_ in string]?: string } | undefined}
+             */
+            this["legend"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {{ [_ in string]?: number } | undefined}
+             */
+            this["probabilities"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {number | null | undefined}
+             */
+            this["confidence"] = undefined;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyDecisionAnswer instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyDecisionAnswer}
+     */
+    static createFrom($$source = {}) {
+        const $$createField4_0 = $$createType0;
+        const $$createField5_0 = $$createType1;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("legend" in $$parsedSource) {
+            $$parsedSource["legend"] = $$createField4_0($$parsedSource["legend"]);
+        }
+        if ("probabilities" in $$parsedSource) {
+            $$parsedSource["probabilities"] = $$createField5_0($$parsedSource["probabilities"]);
+        }
+        return new TiinyDecisionAnswer(/** @type {Partial<TiinyDecisionAnswer>} */($$parsedSource));
+    }
+}
+
+export class TiinyDecisionQuestion {
+    /**
+     * Creates a new TiinyDecisionQuestion instance.
+     * @param {Partial<TiinyDecisionQuestion>} [$$source = {}] - The source object to create the TiinyDecisionQuestion.
+     */
+    constructor($$source = {}) {
+        if (!("type" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["type"] = "";
+        }
+        if (!("instructions" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["instructions"] = "";
+        }
+        if (!("criteria" in $$source)) {
+            /**
+             * @member
+             * @type {string[]}
+             */
+            this["criteria"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyDecisionQuestion instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyDecisionQuestion}
+     */
+    static createFrom($$source = {}) {
+        const $$createField2_0 = $$createType2;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("criteria" in $$parsedSource) {
+            $$parsedSource["criteria"] = $$createField2_0($$parsedSource["criteria"]);
+        }
+        return new TiinyDecisionQuestion(/** @type {Partial<TiinyDecisionQuestion>} */($$parsedSource));
+    }
+}
+
+export class TiinyDecisionRequest {
+    /**
+     * Creates a new TiinyDecisionRequest instance.
+     * @param {Partial<TiinyDecisionRequest>} [$$source = {}] - The source object to create the TiinyDecisionRequest.
+     */
+    constructor($$source = {}) {
+        if (!("model" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["model"] = "";
+        }
+        if (!("state" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["state"] = "";
+        }
+        if (!("questions" in $$source)) {
+            /**
+             * @member
+             * @type {{ [_ in string]?: TiinyDecisionQuestion }}
+             */
+            this["questions"] = {};
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyDecisionRequest instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyDecisionRequest}
+     */
+    static createFrom($$source = {}) {
+        const $$createField2_0 = $$createType4;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("questions" in $$parsedSource) {
+            $$parsedSource["questions"] = $$createField2_0($$parsedSource["questions"]);
+        }
+        return new TiinyDecisionRequest(/** @type {Partial<TiinyDecisionRequest>} */($$parsedSource));
+    }
+}
+
+export class TiinyDecisionResult {
+    /**
+     * Creates a new TiinyDecisionResult instance.
+     * @param {Partial<TiinyDecisionResult>} [$$source = {}] - The source object to create the TiinyDecisionResult.
+     */
+    constructor($$source = {}) {
+        if (!("answers" in $$source)) {
+            /**
+             * @member
+             * @type {{ [_ in string]?: TiinyDecisionAnswer }}
+             */
+            this["answers"] = {};
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyDecisionResult instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyDecisionResult}
+     */
+    static createFrom($$source = {}) {
+        const $$createField0_0 = $$createType6;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("answers" in $$parsedSource) {
+            $$parsedSource["answers"] = $$createField0_0($$parsedSource["answers"]);
+        }
+        return new TiinyDecisionResult(/** @type {Partial<TiinyDecisionResult>} */($$parsedSource));
+    }
+}
+
 export class TiinyDevice {
     /**
      * Creates a new TiinyDevice instance.
@@ -169,12 +413,238 @@ export class TiinyDevice {
      * @returns {TiinyDevice}
      */
     static createFrom($$source = {}) {
-        const $$createField2_0 = $$createType0;
+        const $$createField2_0 = $$createType2;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("addresses" in $$parsedSource) {
             $$parsedSource["addresses"] = $$createField2_0($$parsedSource["addresses"]);
         }
         return new TiinyDevice(/** @type {Partial<TiinyDevice>} */($$parsedSource));
+    }
+}
+
+export class TiinyEmbedding {
+    /**
+     * Creates a new TiinyEmbedding instance.
+     * @param {Partial<TiinyEmbedding>} [$$source = {}] - The source object to create the TiinyEmbedding.
+     */
+    constructor($$source = {}) {
+        if (!("index" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["index"] = 0;
+        }
+        if (!("embedding" in $$source)) {
+            /**
+             * @member
+             * @type {number[]}
+             */
+            this["embedding"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyEmbedding instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyEmbedding}
+     */
+    static createFrom($$source = {}) {
+        const $$createField1_0 = $$createType7;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("embedding" in $$parsedSource) {
+            $$parsedSource["embedding"] = $$createField1_0($$parsedSource["embedding"]);
+        }
+        return new TiinyEmbedding(/** @type {Partial<TiinyEmbedding>} */($$parsedSource));
+    }
+}
+
+export class TiinyEmbeddingResult {
+    /**
+     * Creates a new TiinyEmbeddingResult instance.
+     * @param {Partial<TiinyEmbeddingResult>} [$$source = {}] - The source object to create the TiinyEmbeddingResult.
+     */
+    constructor($$source = {}) {
+        if (!("data" in $$source)) {
+            /**
+             * @member
+             * @type {TiinyEmbedding[]}
+             */
+            this["data"] = [];
+        }
+        if (!("totalTokens" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["totalTokens"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyEmbeddingResult instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyEmbeddingResult}
+     */
+    static createFrom($$source = {}) {
+        const $$createField0_0 = $$createType9;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("data" in $$parsedSource) {
+            $$parsedSource["data"] = $$createField0_0($$parsedSource["data"]);
+        }
+        return new TiinyEmbeddingResult(/** @type {Partial<TiinyEmbeddingResult>} */($$parsedSource));
+    }
+}
+
+export class TiinyImageRequest {
+    /**
+     * Creates a new TiinyImageRequest instance.
+     * @param {Partial<TiinyImageRequest>} [$$source = {}] - The source object to create the TiinyImageRequest.
+     */
+    constructor($$source = {}) {
+        if (!("model" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["model"] = "";
+        }
+        if (!("prompt" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["prompt"] = "";
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {number | undefined}
+             */
+            this["width"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {number | undefined}
+             */
+            this["height"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {number | undefined}
+             */
+            this["steps"] = undefined;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyImageRequest instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyImageRequest}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyImageRequest(/** @type {Partial<TiinyImageRequest>} */($$parsedSource));
+    }
+}
+
+export class TiinyMediaOptions {
+    /**
+     * Creates a new TiinyMediaOptions instance.
+     * @param {Partial<TiinyMediaOptions>} [$$source = {}] - The source object to create the TiinyMediaOptions.
+     */
+    constructor($$source = {}) {
+        if (!("sizes" in $$source)) {
+            /**
+             * @member
+             * @type {TiinyMediaSize[]}
+             */
+            this["sizes"] = [];
+        }
+        if (!("stepOptions" in $$source)) {
+            /**
+             * @member
+             * @type {number[]}
+             */
+            this["stepOptions"] = [];
+        }
+        if (!("defaultSteps" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["defaultSteps"] = 0;
+        }
+        if (!("family" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["family"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyMediaOptions instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyMediaOptions}
+     */
+    static createFrom($$source = {}) {
+        const $$createField0_0 = $$createType11;
+        const $$createField1_0 = $$createType12;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("sizes" in $$parsedSource) {
+            $$parsedSource["sizes"] = $$createField0_0($$parsedSource["sizes"]);
+        }
+        if ("stepOptions" in $$parsedSource) {
+            $$parsedSource["stepOptions"] = $$createField1_0($$parsedSource["stepOptions"]);
+        }
+        return new TiinyMediaOptions(/** @type {Partial<TiinyMediaOptions>} */($$parsedSource));
+    }
+}
+
+export class TiinyMediaSize {
+    /**
+     * Creates a new TiinyMediaSize instance.
+     * @param {Partial<TiinyMediaSize>} [$$source = {}] - The source object to create the TiinyMediaSize.
+     */
+    constructor($$source = {}) {
+        if (!("width" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["width"] = 0;
+        }
+        if (!("height" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["height"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyMediaSize instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyMediaSize}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyMediaSize(/** @type {Partial<TiinyMediaSize>} */($$parsedSource));
     }
 }
 
@@ -383,7 +853,7 @@ export class TiinyOCRBox {
      * @returns {TiinyOCRBox}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType1;
+        const $$createField0_0 = $$createType7;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("bounds" in $$parsedSource) {
             $$parsedSource["bounds"] = $$createField0_0($$parsedSource["bounds"]);
@@ -436,7 +906,7 @@ export class TiinyOCRResult {
      * @returns {TiinyOCRResult}
      */
     static createFrom($$source = {}) {
-        const $$createField1_0 = $$createType3;
+        const $$createField1_0 = $$createType14;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("boxes" in $$parsedSource) {
             $$parsedSource["boxes"] = $$createField1_0($$parsedSource["boxes"]);
@@ -489,8 +959,8 @@ export class TiinyStatus {
      * @returns {TiinyStatus}
      */
     static createFrom($$source = {}) {
-        const $$createField0_0 = $$createType4;
-        const $$createField1_0 = $$createType6;
+        const $$createField0_0 = $$createType15;
+        const $$createField1_0 = $$createType17;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("metrics" in $$parsedSource) {
             $$parsedSource["metrics"] = $$createField0_0($$parsedSource["metrics"]);
@@ -537,11 +1007,239 @@ export class TiinyTask {
     }
 }
 
+export class TiinyVideoJob {
+    /**
+     * Creates a new TiinyVideoJob instance.
+     * @param {Partial<TiinyVideoJob>} [$$source = {}] - The source object to create the TiinyVideoJob.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["id"] = "";
+        }
+        if (!("model" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["model"] = "";
+        }
+        if (!("status" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["status"] = "";
+        }
+        if (!("progress" in $$source)) {
+            /**
+             * @member
+             * @type {number | null}
+             */
+            this["progress"] = null;
+        }
+        if (!("createdAt" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["createdAt"] = 0;
+        }
+        if (!("size" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["size"] = "";
+        }
+        if (!("seconds" in $$source)) {
+            /**
+             * @member
+             * @type {number | null}
+             */
+            this["seconds"] = null;
+        }
+        if (!("frames" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["frames"] = 0;
+        }
+        if (!("fps" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["fps"] = 0;
+        }
+        if (!("errorCode" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["errorCode"] = "";
+        }
+        if (!("errorMessage" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["errorMessage"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyVideoJob instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyVideoJob}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyVideoJob(/** @type {Partial<TiinyVideoJob>} */($$parsedSource));
+    }
+}
+
+export class TiinyVideoRequest {
+    /**
+     * Creates a new TiinyVideoRequest instance.
+     * @param {Partial<TiinyVideoRequest>} [$$source = {}] - The source object to create the TiinyVideoRequest.
+     */
+    constructor($$source = {}) {
+        if (!("model" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["model"] = "";
+        }
+        if (!("prompt" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["prompt"] = "";
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {number | undefined}
+             */
+            this["width"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {number | undefined}
+             */
+            this["height"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {number | undefined}
+             */
+            this["seconds"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {number | undefined}
+             */
+            this["steps"] = undefined;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyVideoRequest instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyVideoRequest}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyVideoRequest(/** @type {Partial<TiinyVideoRequest>} */($$parsedSource));
+    }
+}
+
+export class TiinyVoiceCloneRequest {
+    /**
+     * Creates a new TiinyVoiceCloneRequest instance.
+     * @param {Partial<TiinyVoiceCloneRequest>} [$$source = {}] - The source object to create the TiinyVoiceCloneRequest.
+     */
+    constructor($$source = {}) {
+        if (!("model" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["model"] = "";
+        }
+        if (!("text" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["text"] = "";
+        }
+        if (!("language" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["language"] = "";
+        }
+        if (!("reference" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["reference"] = "";
+        }
+        if (!("referenceText" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["referenceText"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyVoiceCloneRequest instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyVoiceCloneRequest}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyVoiceCloneRequest(/** @type {Partial<TiinyVoiceCloneRequest>} */($$parsedSource));
+    }
+}
+
 // Private type creation functions
-const $$createType0 = $Create.Array($Create.Any);
-const $$createType1 = $Create.Array($Create.Any);
-const $$createType2 = TiinyOCRBox.createFrom;
-const $$createType3 = $Create.Array($$createType2);
-const $$createType4 = TiinyMetrics.createFrom;
-const $$createType5 = TiinyTask.createFrom;
-const $$createType6 = $Create.Array($$createType5);
+const $$createType0 = $Create.Map($Create.Any, $Create.Any);
+const $$createType1 = $Create.Map($Create.Any, $Create.Any);
+const $$createType2 = $Create.Array($Create.Any);
+const $$createType3 = TiinyDecisionQuestion.createFrom;
+const $$createType4 = $Create.Map($Create.Any, $$createType3);
+const $$createType5 = TiinyDecisionAnswer.createFrom;
+const $$createType6 = $Create.Map($Create.Any, $$createType5);
+const $$createType7 = $Create.Array($Create.Any);
+const $$createType8 = TiinyEmbedding.createFrom;
+const $$createType9 = $Create.Array($$createType8);
+const $$createType10 = TiinyMediaSize.createFrom;
+const $$createType11 = $Create.Array($$createType10);
+const $$createType12 = $Create.Array($Create.Any);
+const $$createType13 = TiinyOCRBox.createFrom;
+const $$createType14 = $Create.Array($$createType13);
+const $$createType15 = TiinyMetrics.createFrom;
+const $$createType16 = TiinyTask.createFrom;
+const $$createType17 = $Create.Array($$createType16);

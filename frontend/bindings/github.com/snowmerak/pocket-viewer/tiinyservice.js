@@ -20,6 +20,14 @@ export function CancelDownload(id) {
 
 /**
  * @param {string} id
+ * @returns {$CancellablePromise<void>}
+ */
+export function CancelVideo(id) {
+    return $Call.ByID(1839792091, id);
+}
+
+/**
+ * @param {string} id
  * @param {string} action
  * @returns {$CancellablePromise<void>}
  */
@@ -40,6 +48,14 @@ export function Chat(id, model, messages) {
 }
 
 /**
+ * @param {$models.TiinyVoiceCloneRequest} request
+ * @returns {$CancellablePromise<string>}
+ */
+export function CloneVoice(request) {
+    return $Call.ByID(3912503267, request);
+}
+
+/**
  * @param {$models.TiinyConnection} input
  * @returns {$CancellablePromise<$models.TiinyDevice>}
  */
@@ -50,10 +66,39 @@ export function Connect(input) {
 }
 
 /**
+ * @param {$models.TiinyDecisionRequest} request
+ * @returns {$CancellablePromise<$models.TiinyDecisionResult>}
+ */
+export function Decide(request) {
+    return $Call.ByID(1256332454, request).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType2($result);
+    }));
+}
+
+/**
  * @returns {$CancellablePromise<void>}
  */
 export function Disconnect() {
     return $Call.ByID(995883900);
+}
+
+/**
+ * @param {string} model
+ * @param {string[]} input
+ * @returns {$CancellablePromise<$models.TiinyEmbeddingResult>}
+ */
+export function Embed(model, input) {
+    return $Call.ByID(2399340007, model, input).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType3($result);
+    }));
+}
+
+/**
+ * @param {$models.TiinyImageRequest} request
+ * @returns {$CancellablePromise<string>}
+ */
+export function GenerateImage(request) {
+    return $Call.ByID(3764393874, request);
 }
 
 /**
@@ -66,12 +111,23 @@ export function ImportModel(source, description) {
 }
 
 /**
+ * @param {string} model
+ * @param {string} kind
+ * @returns {$CancellablePromise<$models.TiinyMediaOptions>}
+ */
+export function MediaOptions(model, kind) {
+    return $Call.ByID(3262003044, model, kind).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType4($result);
+    }));
+}
+
+/**
  * @param {string} scope
  * @returns {$CancellablePromise<$models.TiinyModel[]>}
  */
 export function Models(scope) {
     return $Call.ByID(419778476, scope).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType3($result);
+        return $$createType6($result);
     }));
 }
 
@@ -83,7 +139,7 @@ export function Models(scope) {
  */
 export function OCR(model, image, layout) {
     return $Call.ByID(3893458434, model, image, layout).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType4($result);
+        return $$createType7($result);
     }));
 }
 
@@ -92,7 +148,7 @@ export function OCR(model, image, layout) {
  */
 export function Scan() {
     return $Call.ByID(2348099343).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType5($result);
+        return $$createType8($result);
     }));
 }
 
@@ -101,7 +157,7 @@ export function Scan() {
  */
 export function Status() {
     return $Call.ByID(3096376548).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType6($result);
+        return $$createType9($result);
     }));
 }
 
@@ -113,11 +169,43 @@ export function StopChat(id) {
     return $Call.ByID(2344589148, id);
 }
 
+/**
+ * @param {$models.TiinyVideoRequest} request
+ * @returns {$CancellablePromise<$models.TiinyVideoJob>}
+ */
+export function SubmitVideo(request) {
+    return $Call.ByID(913152329, request).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType10($result);
+    }));
+}
+
+/**
+ * @param {$models.TiinyASRRequest} request
+ * @returns {$CancellablePromise<string>}
+ */
+export function Transcribe(request) {
+    return $Call.ByID(582896677, request);
+}
+
+/**
+ * @returns {$CancellablePromise<$models.TiinyVideoJob[]>}
+ */
+export function VideoJobs() {
+    return $Call.ByID(2645121137).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType11($result);
+    }));
+}
+
 // Private type creation functions
 const $$createType0 = $models.TiinyChatResult.createFrom;
 const $$createType1 = $models.TiinyDevice.createFrom;
-const $$createType2 = $models.TiinyModel.createFrom;
-const $$createType3 = $Create.Array($$createType2);
-const $$createType4 = $models.TiinyOCRResult.createFrom;
-const $$createType5 = $Create.Array($$createType1);
-const $$createType6 = $models.TiinyStatus.createFrom;
+const $$createType2 = $models.TiinyDecisionResult.createFrom;
+const $$createType3 = $models.TiinyEmbeddingResult.createFrom;
+const $$createType4 = $models.TiinyMediaOptions.createFrom;
+const $$createType5 = $models.TiinyModel.createFrom;
+const $$createType6 = $Create.Array($$createType5);
+const $$createType7 = $models.TiinyOCRResult.createFrom;
+const $$createType8 = $Create.Array($$createType1);
+const $$createType9 = $models.TiinyStatus.createFrom;
+const $$createType10 = $models.TiinyVideoJob.createFrom;
+const $$createType11 = $Create.Array($$createType10);

@@ -30,6 +30,11 @@ type tiinyClient struct {
 	http *http.Client
 }
 
+type tiinyMultipart struct {
+	body        *bytes.Buffer
+	contentType string
+}
+
 func newTiinyHTTPClient() *http.Client {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.Proxy = nil
@@ -51,17 +56,28 @@ func deviceAddress(value string) (string, error) {
 }
 
 func (c tiinyClient) request(ctx context.Context, method, path, host string, payload any) (*http.Response, error) {
+	return c.requestWithHeaders(ctx, method, path, host, payload, nil)
+}
+
+func (c tiinyClient) requestWithHeaders(ctx context.Context, method, path, host string, payload any, headers http.Header) (*http.Response, error) {
 	relative, err := url.Parse(path)
 	if err != nil {
 		return nil, errors.New("Tiiny 요청 주소를 만들 수 없습니다.")
 	}
 	var body io.Reader
-	if payload != nil {
+	var contentType string
+	switch value := payload.(type) {
+	case nil:
+	case tiinyMultipart:
+		body = value.body
+		contentType = value.contentType
+	default:
 		data, err := json.Marshal(payload)
 		if err != nil {
 			return nil, errors.New("Tiiny 요청을 구성할 수 없습니다.")
 		}
 		body = bytes.NewReader(data)
+		contentType = "application/json"
 	}
 	req, err := http.NewRequestWithContext(ctx, method, c.base.ResolveReference(relative).String(), body)
 	if err != nil {
@@ -70,11 +86,14 @@ func (c tiinyClient) request(ctx context.Context, method, path, host string, pay
 	if host != "" {
 		req.Host = host
 	}
+	for name, values := range headers {
+		req.Header[name] = values
+	}
 	if c.key != "" {
 		req.Header.Set("Authorization", "Bearer "+c.key)
 	}
-	if payload != nil {
-		req.Header.Set("Content-Type", "application/json")
+	if contentType != "" {
+		req.Header.Set("Content-Type", contentType)
 	}
 	response, err := c.http.Do(req)
 	if err != nil {
@@ -111,6 +130,17 @@ func isTimeout(err error) bool {
 type tiinyObject = map[string]json.RawMessage
 
 func (c tiinyClient) json(ctx context.Context, method, path, host string, payload any) (json.RawMessage, error) {
+	content, err := c.readJSON(ctx, method, path, host, payload)
+	if err != nil {
+		return nil, err
+	}
+	if failedReply(asObject(content)) {
+		return nil, errors.New("Tiiny가 요청 실패를 보고했습니다.")
+	}
+	return content, nil
+}
+
+func (c tiinyClient) readJSON(ctx context.Context, method, path, host string, payload any) (json.RawMessage, error) {
 	response, err := c.request(ctx, method, path, host, payload)
 	if err != nil {
 		return nil, err
@@ -126,10 +156,6 @@ func (c tiinyClient) json(ctx context.Context, method, path, host string, payloa
 	content = bytes.TrimSpace(content)
 	if len(content) > maxTiinyJSON || len(content) > 0 && !json.Valid(content) {
 		return nil, errors.New("Tiiny의 JSON 응답 형식을 확인할 수 없습니다.")
-	}
-	root := asObject(content)
-	if failedReply(root) {
-		return nil, errors.New("Tiiny가 요청 실패를 보고했습니다.")
 	}
 	return content, nil
 }
