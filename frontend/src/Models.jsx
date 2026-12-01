@@ -1,16 +1,17 @@
 import { useState } from "react"
 import { Popover } from "@base-ui/react/popover"
-import { ArrowDownToLine, ChevronDown, CirclePlus, LoaderCircle, Play, RefreshCw, Search, X } from "lucide-react"
+import { ArrowDownToLine, ChevronDown, CirclePlus, LoaderCircle, Play, RefreshCw, Search, Trash2, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Meter, Notice, Segmented, errorMessage, tiiny, useTiinyQuery } from "./shared"
+import { Meter, Notice, Segmented, errorMessage, formatStorageSize, tiiny, useTiinyQuery } from "./shared"
 
 const scopes = [["store", "스토어"], ["downloads", "다운로드"], ["downloaded", "다운로드됨"], ["loaded", "로드됨"]]
 const fetchStore = () => tiiny.Models("store")
 const fetchDownloaded = () => tiiny.Models("downloaded")
+const fetchModelStorage = () => tiiny.ModelStorage()
 export const fetchLoaded = () => tiiny.Models("loaded")
 const fetchDownloads = () => tiiny.Models("downloads")
 const downloadStateLabels = {
@@ -44,12 +45,14 @@ export function Models({ active }) {
   const [feedback, setFeedback] = useState(null)
   const store = useTiinyQuery(fetchStore, active && scope === "store")
   const downloaded = useTiinyQuery(fetchDownloaded, active, 8000)
+  const modelStorage = useTiinyQuery(fetchModelStorage, active && scope === "downloaded")
   const loaded = useTiinyQuery(fetchLoaded, active, 8000)
   const downloads = useTiinyQuery(fetchDownloads, active, 3000)
   const catalog = { store, downloads, downloaded, loaded }[scope]
   const installedByID = new Map(downloaded.data?.map((model) => [model.id, model]))
   const loadedByID = new Map(loaded.data?.map((model) => [model.id, model]))
   const downloadsByID = new Map(downloads.data?.map((model) => [model.id, model]))
+  const storageByID = new Map(modelStorage.data?.map((entry) => [entry.modelId, entry]))
   const catalogModels = catalog.data ?? []
   const selectedTypes = typeFilters[scope] ?? []
   const typeOptions = [...new Set([...selectedTypes, ...catalogModels.map(({ type }) => type || "")])]
@@ -61,7 +64,11 @@ export function Models({ active }) {
     [model.name, model.id, model.type].some((item) => item?.toLocaleLowerCase().includes(searchTerm)),
   )
   const refresh = async () => {
-    await Promise.all([downloaded.refresh(), loaded.refresh(), downloads.refresh(), ...(scope === "store" ? [store.refresh()] : [])])
+    await Promise.all([
+      downloaded.refresh(), loaded.refresh(), downloads.refresh(),
+      ...(scope === "store" ? [store.refresh()] : []),
+      ...(scope === "downloaded" ? [modelStorage.refresh()] : []),
+    ])
   }
 
   function modelBusy(id) {
@@ -72,6 +79,13 @@ export function Models({ active }) {
     const task = downloadsByID.get(id)
     return !downloads.error && !modelBusy(id) && cancellableStates.has(task?.downloadState) &&
       (task.progress == null || task.progress < 100)
+  }
+
+  function deleteBlockedReason(id) {
+    if (loadedByID.has(id)) return "로드된 모델은 먼저 언로드하세요."
+    if (downloadsByID.get(id)?.downloading) return "다운로드가 끝난 뒤 삭제할 수 있습니다."
+    if (!loaded.data || loaded.error) return "모델 로드 상태를 확인하고 있습니다."
+    return ""
   }
 
   async function act(model, action) {
@@ -102,6 +116,8 @@ export function Models({ active }) {
     }
   }
 
+  const deleteStorage = confirm?.action === "delete" ? storageByID.get(confirm.model.id) : null
+
   return (
     <>
       <div className="page-heading">
@@ -126,13 +142,14 @@ export function Models({ active }) {
       {feedback?.error && <Notice>{feedback.error}</Notice>}
       {feedback?.text && <p className="operation-status" role="status">{feedback.text}</p>}
       {catalog.error && <Notice action={catalog.refresh}>{catalog.error}</Notice>}
+      {scope === "downloaded" && modelStorage.error && <Notice action={modelStorage.refresh}>모델 설치 용량을 불러오지 못했습니다.</Notice>}
       {scope === "downloads" ? (
         <DownloadList models={models} query={downloads} hasFilters={hasFilters} canCancel={canCancel}
           modelBusy={modelBusy} onAction={requestAction} />
       ) : <section className="surface" aria-label="모델 목록">
         <div className="table-scroll">
           <table className="data-table model-table">
-            <thead><tr><th>모델</th><th>유형</th><th>크기</th><th>상태</th><th>작업</th></tr></thead>
+            <thead><tr><th>모델</th><th>유형</th><th>{scope === "downloaded" ? "설치 용량" : "크기"}</th><th>상태</th><th>작업</th></tr></thead>
             <tbody>
               {models.map((model) => {
                 const running = scope === "loaded" ? model : loadedByID.get(model.id)
@@ -143,22 +160,32 @@ export function Models({ active }) {
                 const task = downloadsByID.get(model.id)
                 const isDownloading = model.downloading || task?.downloading
                 const recover = downloadRecoveryActions[task?.downloadState]
-                const actions = isLoading || isDownloading ? [] : isLoaded ? ["unload"] : isInstalled ? ["load", "delete"] : [recover || "download"]
+                const actions = isLoading || isDownloading ? [] : isLoaded ? ["unload"] : isInstalled ? ["load"] : [recover || "download"]
+                const deleteReason = scope === "downloaded" ? deleteBlockedReason(model.id) : ""
+                const size = scope === "downloaded" ? formatStorageSize(storageByID.get(model.id)?.bytes) : model.size || installed?.size || "—"
                 return (
                   <tr key={model.id}>
                     <td><button type="button" className="model-name" onClick={() => setDetails(model)}>{model.name}</button><small>{model.id}</small></td>
                     <td>{model.type || "—"}</td>
-                    <td className="nowrap">{model.size || installed?.size || "—"}</td>
+                    <td className="nowrap">{size}</td>
                     <td><Badge variant={isLoaded ? "secondary" : "outline"}>{isLoading ? "로드 중" : isLoaded ? "로드됨" : isInstalled ? "다운로드됨" : downloadStateLabels[task?.downloadState || model.downloadState] || "미다운로드"}</Badge></td>
                     <td>
                       <div className="row-actions">
                         {actions.map((action) => (
-                          <Button key={action} variant={action === "delete" ? "ghost" : "outline"} size="sm" disabled={modelBusy(model.id) || (action === recover && !!downloads.error)} onClick={() => requestAction(model, action)}>
+                          <Button key={action} variant="outline" size="sm" disabled={modelBusy(model.id) || (action === recover && !!downloads.error)} onClick={() => requestAction(model, action)}>
                             {pending[`${action}:${model.id}`] ? <LoaderCircle data-icon="inline-start" className="animate-spin" /> : action === "download" && <ArrowDownToLine data-icon="inline-start" />}
                             {modelCommands[action][0]}
                           </Button>
                         ))}
-                        {!actions.length && <span className="quiet">—</span>}
+                        {scope === "downloaded" ? (
+                          <span title={deleteReason || undefined}>
+                            <Button variant="ghost" size="sm" disabled={Boolean(deleteReason) || modelBusy(model.id)}
+                              aria-label={`${model.name} 삭제${deleteReason ? `. ${deleteReason}` : ""}`} onClick={() => requestAction(model, "delete")}>
+                              {pending[`delete:${model.id}`] ? <LoaderCircle data-icon="inline-start" className="animate-spin" /> : <Trash2 data-icon="inline-start" />}
+                              삭제
+                            </Button>
+                          </span>
+                        ) : !actions.length && <span className="quiet">—</span>}
                       </div>
                     </td>
                   </tr>
@@ -179,9 +206,19 @@ export function Models({ active }) {
                 : `${confirm?.model.name}을 장치에서 삭제합니다. 다시 쓰려면 다운로드해야 합니다.`}
             </DialogDescription>
           </DialogHeader>
+          {confirm?.action === "delete" && (
+            <dl className="info-list details-list">
+              <div><dt>모델 ID</dt><dd>{confirm.model.id}</dd></div>
+              {deleteStorage && <div><dt>설치 용량</dt><dd>{formatStorageSize(deleteStorage.bytes)}</dd></div>}
+              {deleteStorage?.uniqueBytes != null && deleteStorage.uniqueBytes !== deleteStorage.bytes && (
+                <div><dt>모델 전용 공간</dt><dd>{formatStorageSize(deleteStorage.uniqueBytes)}</dd></div>
+              )}
+            </dl>
+          )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirm(null)}>돌아가기</Button>
-            <Button variant="destructive" disabled={confirm?.action === "cancel" && !canCancel(confirm.model.id)} onClick={() => {
+            <Button variant="destructive" disabled={confirm?.action === "cancel" ? !canCancel(confirm.model.id)
+              : confirm?.action === "delete" && (Boolean(deleteBlockedReason(confirm.model.id)) || modelBusy(confirm.model.id))} onClick={() => {
               const { model, action } = confirm
               setConfirm(null)
               void act(model, action)

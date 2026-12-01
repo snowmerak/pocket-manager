@@ -823,6 +823,48 @@ export class TiinyModel {
     }
 }
 
+export class TiinyModelStorage {
+    /**
+     * Creates a new TiinyModelStorage instance.
+     * @param {Partial<TiinyModelStorage>} [$$source = {}] - The source object to create the TiinyModelStorage.
+     */
+    constructor($$source = {}) {
+        if (!("modelId" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["modelId"] = "";
+        }
+        if (!("bytes" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["bytes"] = 0;
+        }
+        if (!("uniqueBytes" in $$source)) {
+            /**
+             * @member
+             * @type {number | null}
+             */
+            this["uniqueBytes"] = null;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyModelStorage instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyModelStorage}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyModelStorage(/** @type {Partial<TiinyModelStorage>} */($$parsedSource));
+    }
+}
+
 export class TiinyOCRBox {
     /**
      * Creates a new TiinyOCRBox instance.
@@ -1069,6 +1111,20 @@ export class TiinyStatus {
              */
             this["metrics"] = (new TiinyMetrics());
         }
+        if (!("storage" in $$source)) {
+            /**
+             * @member
+             * @type {TiinyStorage | null}
+             */
+            this["storage"] = null;
+        }
+        if (!("storageError" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["storageError"] = "";
+        }
         if (!("tasks" in $$source)) {
             /**
              * @member
@@ -1102,14 +1158,106 @@ export class TiinyStatus {
     static createFrom($$source = {}) {
         const $$createField0_0 = $$createType15;
         const $$createField1_0 = $$createType17;
+        const $$createField3_0 = $$createType19;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("metrics" in $$parsedSource) {
             $$parsedSource["metrics"] = $$createField0_0($$parsedSource["metrics"]);
         }
+        if ("storage" in $$parsedSource) {
+            $$parsedSource["storage"] = $$createField1_0($$parsedSource["storage"]);
+        }
         if ("tasks" in $$parsedSource) {
-            $$parsedSource["tasks"] = $$createField1_0($$parsedSource["tasks"]);
+            $$parsedSource["tasks"] = $$createField3_0($$parsedSource["tasks"]);
         }
         return new TiinyStatus(/** @type {Partial<TiinyStatus>} */($$parsedSource));
+    }
+}
+
+export class TiinyStorage {
+    /**
+     * Creates a new TiinyStorage instance.
+     * @param {Partial<TiinyStorage>} [$$source = {}] - The source object to create the TiinyStorage.
+     */
+    constructor($$source = {}) {
+        if (!("totalBytes" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["totalBytes"] = 0;
+        }
+        if (!("usedBytes" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["usedBytes"] = 0;
+        }
+        if (!("availableBytes" in $$source)) {
+            /**
+             * @member
+             * @type {number | null}
+             */
+            this["availableBytes"] = null;
+        }
+        if (!("categories" in $$source)) {
+            /**
+             * @member
+             * @type {TiinyStorageCategory[]}
+             */
+            this["categories"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyStorage instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyStorage}
+     */
+    static createFrom($$source = {}) {
+        const $$createField3_0 = $$createType21;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("categories" in $$parsedSource) {
+            $$parsedSource["categories"] = $$createField3_0($$parsedSource["categories"]);
+        }
+        return new TiinyStorage(/** @type {Partial<TiinyStorage>} */($$parsedSource));
+    }
+}
+
+export class TiinyStorageCategory {
+    /**
+     * Creates a new TiinyStorageCategory instance.
+     * @param {Partial<TiinyStorageCategory>} [$$source = {}] - The source object to create the TiinyStorageCategory.
+     */
+    constructor($$source = {}) {
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("bytes" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["bytes"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyStorageCategory instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyStorageCategory}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyStorageCategory(/** @type {Partial<TiinyStorageCategory>} */($$parsedSource));
     }
 }
 
@@ -1396,5 +1544,9 @@ const $$createType12 = $Create.Array($Create.Any);
 const $$createType13 = TiinyOCRBox.createFrom;
 const $$createType14 = $Create.Array($$createType13);
 const $$createType15 = TiinyMetrics.createFrom;
-const $$createType16 = TiinyTask.createFrom;
-const $$createType17 = $Create.Array($$createType16);
+const $$createType16 = TiinyStorage.createFrom;
+const $$createType17 = $Create.Nullable($$createType16);
+const $$createType18 = TiinyTask.createFrom;
+const $$createType19 = $Create.Array($$createType18);
+const $$createType20 = TiinyStorageCategory.createFrom;
+const $$createType21 = $Create.Array($$createType20);

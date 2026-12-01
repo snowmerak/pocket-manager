@@ -242,4 +242,8 @@ func TestDeviceStatusUsesOccupantsAndStorage(t *testing.T) {
 		status.Tasks[1] != (TiinyTask{Name: "API", Model: "demo/chat", Count: 2}) {
 		t.Errorf("Unexpected task list: %+v", status)
 	}
+	if status.Storage == nil || status.StorageError != "" || status.Storage.AvailableBytes == nil ||
+		*status.Storage.AvailableBytes != 530 || status.Storage.UsedBytes != 470 {
+		t.Errorf("Unexpected storage summary: %+v", status)
+	}
 }

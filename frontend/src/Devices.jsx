@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { StorageOverview } from "./StorageOverview"
 import { Meter, Notice, Segmented, errorMessage, tiiny, useTiinyQuery } from "./shared"
 
 const authOptions = [["key", "API 키"], ["password", "비밀번호"]]
@@ -163,6 +164,8 @@ export function DeviceStatus({ device, active, onPowerAccepted }) {
           )
         })}
       </section>
+      <StorageOverview storage={status.error ? null : status.data?.storage} error={status.data?.storageError}
+        unavailable={Boolean(status.error)} onRefresh={status.refresh} />
       <div className="status-grid">
         <section className="surface" aria-labelledby="information-title">
           <div className="surface-heading"><h2 id="information-title">장치 정보</h2></div>

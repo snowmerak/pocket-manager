@@ -159,6 +159,23 @@ input[data-slot="input"], textarea[data-slot="textarea"] { background: var(--car
 .device-power { display: grid; gap: 8px; border-top: 1px solid var(--border); }
 .device-power .notice { margin-bottom: 0; }
 .tasks-table td { overflow-wrap: anywhere; }
+.storage-overview { margin-bottom: 16px; }
+.storage-body { display: grid; gap: 10px; padding-top: 0; }
+.storage-body .notice { margin-bottom: 0; }
+.storage-summary { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.storage-summary strong, .storage-legend dd { font-variant-numeric: tabular-nums; }
+.storage-bar { display: flex; height: 12px; overflow: hidden; border-radius: 5px; background: var(--muted); }
+.storage-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.storage-legend > div, .storage-legend dt { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.storage-legend dt > span { width: 9px; height: 9px; flex: none; border-radius: 3px; }
+.storage-legend dd { color: var(--muted-foreground); }
+.storage-color-models { background: var(--primary); }
+.storage-color-agents { background: #588ca4; }
+.storage-color-system { background: #a5774c; }
+.storage-color-containers { background: #7d8d83; }
+.storage-color-used { background: #546d61; }
+.storage-color-available { background: #d7e1da; }
+.storage-color-unaccounted { background: #adb8ad; }
 
 .model-toolbar, .ocr-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 .model-filters { display: flex; flex: 1 1 360px; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }

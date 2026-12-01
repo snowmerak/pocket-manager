@@ -6,6 +6,16 @@ import { TiinyService } from "../bindings/github.com/snowmerak/pocket-viewer"
 
 export const tiiny = TiinyService
 
+const storageNumber = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 })
+
+export function formatStorageSize(bytes) {
+  if (bytes == null) return "—"
+  for (const [size, unit] of [[1024 ** 3, "GiB"], [1024 ** 2, "MiB"], [1024, "KiB"]]) {
+    if (bytes >= size) return `${storageNumber.format(bytes / size)} ${unit}`
+  }
+  return `${storageNumber.format(bytes)} B`
+}
+
 export function fileDataURL(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()

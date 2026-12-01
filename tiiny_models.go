@@ -337,26 +337,39 @@ func (s *TiinyService) ChangeModel(ctx context.Context, id, action string) error
 	case "unload":
 		_, err = client.json(ctx, http.MethodPost, path+"/stop", "", nil)
 	case "delete":
-		loaded, err := client.listModels(ctx, "loaded")
-		if err != nil {
-			return err
-		}
-		if includesModel(loaded, id) {
-			return errors.New("로드된 모델을 삭제하려면 먼저 언로드하세요.")
-		}
-		installed, err := client.listModels(ctx, "downloaded")
-		if err != nil {
-			return err
-		}
-		if !includesModel(installed, id) {
-			return errors.New("다운로드된 모델을 확인할 수 없습니다. 목록을 새로고침하세요.")
-		}
-		_, err = client.json(ctx, http.MethodDelete, path, "", nil)
-		return err
+		return client.deleteDownloadedModel(ctx, id)
 	default:
 		return errors.New("알 수 없는 모델 작업입니다.")
 	}
 	return err
+}
+
+func (c tiinyClient) deleteDownloadedModel(ctx context.Context, id string) error {
+	installed, err := c.listModels(ctx, "downloaded")
+	if err != nil {
+		return err
+	}
+	for _, model := range installed {
+		if !model.matches(id) || model.DownloadState != "" {
+			continue
+		}
+		loaded, err := c.listModels(ctx, "loaded")
+		if err != nil {
+			return err
+		}
+		for _, runtimeModel := range loaded {
+			if runtimeModel.matches(id) || runtimeModel.matches(model.ID) || model.matches(runtimeModel.ID) {
+				return errors.New("로드된 모델을 삭제하려면 먼저 언로드하세요.")
+			}
+		}
+		path, err := modelPath(model.ID)
+		if err != nil {
+			return err
+		}
+		_, err = c.json(ctx, http.MethodDelete, path, tiinyModelsHost, nil)
+		return err
+	}
+	return errors.New("설치된 모델을 확인할 수 없습니다. 목록을 새로고침하세요.")
 }
 
 func (c tiinyClient) continueDownload(ctx context.Context, id, state string) error {

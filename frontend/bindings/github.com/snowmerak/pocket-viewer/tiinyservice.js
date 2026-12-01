@@ -130,12 +130,21 @@ export function MediaOptions(model, kind) {
 }
 
 /**
+ * @returns {$CancellablePromise<$models.TiinyModelStorage[]>}
+ */
+export function ModelStorage() {
+    return $Call.ByID(3122716172).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType6($result);
+    }));
+}
+
+/**
  * @param {string} scope
  * @returns {$CancellablePromise<$models.TiinyModel[]>}
  */
 export function Models(scope) {
     return $Call.ByID(419778476, scope).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType6($result);
+        return $$createType8($result);
     }));
 }
 
@@ -147,7 +156,7 @@ export function Models(scope) {
  */
 export function OCR(model, image, layout) {
     return $Call.ByID(3893458434, model, image, layout).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType7($result);
+        return $$createType9($result);
     }));
 }
 
@@ -156,7 +165,7 @@ export function OCR(model, image, layout) {
  */
 export function PowerActions() {
     return $Call.ByID(2001648654).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType8($result);
+        return $$createType10($result);
     }));
 }
 
@@ -165,7 +174,7 @@ export function PowerActions() {
  */
 export function Scan() {
     return $Call.ByID(2348099343).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType9($result);
+        return $$createType11($result);
     }));
 }
 
@@ -175,7 +184,7 @@ export function Scan() {
  */
 export function SpeechOptions(model) {
     return $Call.ByID(3645330446, model).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType10($result);
+        return $$createType12($result);
     }));
 }
 
@@ -184,7 +193,7 @@ export function SpeechOptions(model) {
  */
 export function Status() {
     return $Call.ByID(3096376548).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType11($result);
+        return $$createType13($result);
     }));
 }
 
@@ -202,7 +211,7 @@ export function StopChat(id) {
  */
 export function SubmitVideo(request) {
     return $Call.ByID(913152329, request).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType12($result);
+        return $$createType14($result);
     }));
 }
 
@@ -227,7 +236,7 @@ export function Transcribe(request) {
  */
 export function VideoJobs() {
     return $Call.ByID(2645121137).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType13($result);
+        return $$createType15($result);
     }));
 }
 
@@ -237,12 +246,14 @@ const $$createType1 = $models.TiinyDevice.createFrom;
 const $$createType2 = $models.TiinyDecisionResult.createFrom;
 const $$createType3 = $models.TiinyEmbeddingResult.createFrom;
 const $$createType4 = $models.TiinyMediaOptions.createFrom;
-const $$createType5 = $models.TiinyModel.createFrom;
+const $$createType5 = $models.TiinyModelStorage.createFrom;
 const $$createType6 = $Create.Array($$createType5);
-const $$createType7 = $models.TiinyOCRResult.createFrom;
-const $$createType8 = $models.TiinyPowerActions.createFrom;
-const $$createType9 = $Create.Array($$createType1);
-const $$createType10 = $models.TiinySpeechOptions.createFrom;
-const $$createType11 = $models.TiinyStatus.createFrom;
-const $$createType12 = $models.TiinyVideoJob.createFrom;
-const $$createType13 = $Create.Array($$createType12);
+const $$createType7 = $models.TiinyModel.createFrom;
+const $$createType8 = $Create.Array($$createType7);
+const $$createType9 = $models.TiinyOCRResult.createFrom;
+const $$createType10 = $models.TiinyPowerActions.createFrom;
+const $$createType11 = $Create.Array($$createType1);
+const $$createType12 = $models.TiinySpeechOptions.createFrom;
+const $$createType13 = $models.TiinyStatus.createFrom;
+const $$createType14 = $models.TiinyVideoJob.createFrom;
+const $$createType15 = $Create.Array($$createType14);

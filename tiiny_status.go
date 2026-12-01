@@ -25,10 +25,12 @@ type TiinyMetrics struct {
 }
 
 type TiinyStatus struct {
-	Metrics        TiinyMetrics `json:"metrics"`
-	Tasks          []TiinyTask  `json:"tasks"`
-	TasksAvailable bool         `json:"tasksAvailable"`
-	TasksError     string       `json:"tasksError"`
+	Metrics        TiinyMetrics  `json:"metrics"`
+	Storage        *TiinyStorage `json:"storage"`
+	StorageError   string        `json:"storageError"`
+	Tasks          []TiinyTask   `json:"tasks"`
+	TasksAvailable bool          `json:"tasksAvailable"`
+	TasksError     string        `json:"tasksError"`
 }
 
 func (c tiinyClient) serviceVersion(ctx context.Context) string {
@@ -67,11 +69,12 @@ func (c tiinyClient) status(ctx context.Context) (TiinyStatus, error) {
 		return TiinyStatus{}, errors.New("장치 사용률 응답의 형식을 확인할 수 없습니다.")
 	}
 	status := TiinyStatus{Metrics: decodeMetrics(object), Tasks: []TiinyTask{}}
-	if status.Metrics.Disk == nil {
-		storage, err := c.json(ctx, http.MethodGet, "/api/v1/sys/storage", "", nil)
-		if err == nil {
-			status.Metrics.Disk = storagePercentage(payloadObject(storage))
-		}
+	storage, err := c.storage(ctx)
+	if err != nil {
+		status.StorageError = err.Error()
+	} else {
+		status.Storage = &storage
+		status.Metrics.Disk = validPercent(float64(storage.UsedBytes) / float64(storage.TotalBytes) * 100)
 	}
 	if occupants, present := object["occupants"]; present {
 		tasks, err := decodeOccupants(occupants)
@@ -130,20 +133,6 @@ func decodeMetrics(object tiinyObject) TiinyMetrics {
 		}
 	}
 	return metrics
-}
-
-func storagePercentage(storage tiinyObject) *float64 {
-	total := firstNumber(storage, "total_bytes")
-	if total == nil || *total <= 0 {
-		return nil
-	}
-	if used := firstNumber(storage, "used_bytes"); used != nil {
-		return validPercent(*used / *total * 100)
-	}
-	if free := firstNumber(storage, "remaining_bytes"); free != nil {
-		return validPercent((*total - *free) / *total * 100)
-	}
-	return nil
 }
 
 func decodeOccupants(raw json.RawMessage) ([]TiinyTask, error) {
