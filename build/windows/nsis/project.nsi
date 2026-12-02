@@ -22,7 +22,7 @@ Unicode true
 ## !define INFO_PROJECTNAME    "my-project" # Default "pocket-manager"
 ## !define INFO_COMPANYNAME    "My Company" # Default "snowmerak"
 ## !define INFO_PRODUCTNAME    "My Product Name" # Default "Pocket Manager"
-## !define INFO_PRODUCTVERSION "1.0.0"     # Default "0.1.0"
+## !define INFO_PRODUCTVERSION "1.0.0"     # Default "0.2.0"
 ## !define INFO_COPYRIGHT      "(c) Now, My Company" # Default "Copyright (c) snowmerak"
 ###
 ## !define PRODUCT_EXECUTABLE  "Application.exe"      # Default "${INFO_PROJECTNAME}.exe"

@@ -36,13 +36,13 @@ Pocket Manager keeps credentials in memory for the current session. If a passwor
 3. Open **Model → Downloaded** and select **Load**. This tab also shows the installed size when the device reports it and offers **Delete** for unloaded models. To delete a loaded model, unload it from **Model → Loaded** first.
 4. Open **Inference**, pick a mode, and select a compatible loaded model. To try streaming chat, load a text-generation model, choose **Chat**, and send a message.
 
-The current source fixes the model type checkboxes in **Store**, **Download**, and **Downloaded**. On v0.1.0, use the search field to find models.
+Use the model type checkboxes in **Store**, **Download**, and **Downloaded** to select multiple types.
 
 Inference also supports OCR, image and video generation, Decision, embeddings, text-to-speech, voice cloning, and automatic speech recognition (ASR).
 
 ### Call inference from a terminal
 
-In the current source build, open **Inference → API guide** and select **cURL**, **PowerShell**, **Bash**, or **Python**. The examples use the connected IP and the model selected for the current inference mode. Set `TIINY_API_KEY` in your terminal before running the example. For OCR, voice cloning, and ASR, put the input file named by the example in your working directory.
+Open **Inference → API guide** and select **cURL**, **PowerShell**, **Bash**, or **Python**. The examples use the connected IP and the model selected for the current inference mode. Set `TIINY_API_KEY` in your terminal before running the example. For OCR, voice cloning, and ASR, put the input file named by the example in your working directory.
 
 To check a direct connection and list currently loaded OpenAI-compatible models, run the following in Bash or Git Bash with cURL 8.3 or later. Replace `192.168.219.119` with your Tiiny's local IP address. An empty `data` list means the request succeeded and the endpoint has no loaded models to list.
 
@@ -60,9 +60,7 @@ curl --fail-with-body --silent --show-error --noproxy '*' --max-time 10 \
 - **Statistics.** Browse weekly token usage by model and agent when the device provides usage data.
 - **Settings.** Choose light or dark mode, a pastel accent color, and an interface language. The app supports English, Korean, Japanese, and Simplified Chinese.
 
-## Device management in the source build
-
-Build the current source for the following device controls. The published v0.1.0 release includes monitoring and power controls.
+## Device management
 
 | Where | What you can do |
 | --- | --- |
