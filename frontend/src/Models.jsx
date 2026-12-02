@@ -226,13 +226,18 @@ export function Models({ active }) {
       </Dialog>
 
       <Dialog open={!!details} onOpenChange={(open) => !open && setDetails(null)}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>{details?.name}</DialogTitle><DialogDescription>{details?.id}</DialogDescription></DialogHeader>
-          <dl className="info-list details-list">
-            <div><dt>{t("유형")}</dt><dd>{t(details?.type) || "—"}</dd></div>
-            <div><dt>{t("크기")}</dt><dd>{details?.size || "—"}</dd></div>
-          </dl>
-          {details?.description && <p className="model-description">{details.description}</p>}
+        <DialogContent className="model-details-dialog">
+          <DialogHeader className="model-details-header">
+            <DialogTitle>{details?.name}</DialogTitle>
+            <DialogDescription>{details?.id}</DialogDescription>
+          </DialogHeader>
+          <div className="model-details-body" role="region" aria-label={details?.name} tabIndex={0}>
+            <dl className="info-list details-list">
+              <div><dt>{t("유형")}</dt><dd>{t(details?.type) || "—"}</dd></div>
+              <div><dt>{t("크기")}</dt><dd>{details?.size || "—"}</dd></div>
+            </dl>
+            {details?.description && <p className="model-description">{details.description}</p>}
+          </div>
         </DialogContent>
       </Dialog>
 
