@@ -137,6 +137,14 @@ input[data-slot="input"], textarea[data-slot="textarea"] { background: var(--car
 .device-power { display: grid; gap: 8px; border-top: 1px solid var(--border); }
 .device-power .notice { margin-bottom: 0; }
 .tasks-table td { overflow-wrap: anywhere; }
+.device-sections { margin-bottom: 16px; }
+.device-sections .segmented, .management-heading { flex-wrap: wrap; }
+.management-stack { display: grid; gap: 12px; border-top: 1px solid var(--border); }
+.management-stack .notice { margin-bottom: 0; }
+.management-check { display: flex; align-items: center; gap: 8px; }
+.management-dialog { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.account-entry { margin-top: 10px; }
+.device-account { max-width: 760px; }
 .storage-overview { margin-bottom: 16px; }
 .storage-body { display: grid; gap: 10px; padding-top: 0; }
 .storage-body .notice { margin-bottom: 0; }

@@ -11,6 +11,33 @@ import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Cr
 import * as $models from "./models.js";
 
 /**
+ * @returns {$CancellablePromise<$models.TiinyAccount>}
+ */
+export function Account() {
+    return $Call.ByID(2219639349).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType0($result);
+    }));
+}
+
+/**
+ * @param {string} address
+ * @returns {$CancellablePromise<$models.TiinyAccount>}
+ */
+export function AccountSetup(address) {
+    return $Call.ByID(3529950502, address).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType0($result);
+    }));
+}
+
+/**
+ * @param {string} version
+ * @returns {$CancellablePromise<void>}
+ */
+export function ApplyFirmware(version) {
+    return $Call.ByID(327027059, version);
+}
+
+/**
  * @param {string} id
  * @returns {$CancellablePromise<void>}
  */
@@ -27,12 +54,31 @@ export function CancelVideo(id) {
 }
 
 /**
+ * @param {string} action
+ * @param {string} email
+ * @param {string} code
+ * @returns {$CancellablePromise<void>}
+ */
+export function ChangeAccountEmail(action, email, code) {
+    return $Call.ByID(4203531683, action, email, code);
+}
+
+/**
  * @param {string} id
  * @param {string} action
  * @returns {$CancellablePromise<void>}
  */
 export function ChangeModel(id, action) {
     return $Call.ByID(1040468635, id, action);
+}
+
+/**
+ * @param {string} current
+ * @param {string} password
+ * @returns {$CancellablePromise<void>}
+ */
+export function ChangePassword(current, password) {
+    return $Call.ByID(3383546035, current, password);
 }
 
 /**
@@ -44,6 +90,14 @@ export function ChangePower(action) {
 }
 
 /**
+ * @param {string} username
+ * @returns {$CancellablePromise<void>}
+ */
+export function ChangeUsername(username) {
+    return $Call.ByID(1164822010, username);
+}
+
+/**
  * @param {string} id
  * @param {string} model
  * @param {$models.TiinyMessage[]} messages
@@ -51,7 +105,16 @@ export function ChangePower(action) {
  */
 export function Chat(id, model, messages) {
     return $Call.ByID(2939804452, id, model, messages).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType0($result);
+        return $$createType1($result);
+    }));
+}
+
+/**
+ * @returns {$CancellablePromise<string[]>}
+ */
+export function CheckFirmware() {
+    return $Call.ByID(3602492619).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType2($result);
     }));
 }
 
@@ -69,8 +132,17 @@ export function CloneVoice(request) {
  */
 export function Connect(input) {
     return $Call.ByID(681166072, input).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType1($result);
+        return $$createType3($result);
     }));
+}
+
+/**
+ * @param {string} name
+ * @param {string} password
+ * @returns {$CancellablePromise<void>}
+ */
+export function ConnectWifi(name, password) {
+    return $Call.ByID(1193154693, name, password);
 }
 
 /**
@@ -79,7 +151,7 @@ export function Connect(input) {
  */
 export function Decide(request) {
     return $Call.ByID(1256332454, request).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType2($result);
+        return $$createType4($result);
     }));
 }
 
@@ -99,6 +171,13 @@ export function Disconnect() {
 }
 
 /**
+ * @returns {$CancellablePromise<void>}
+ */
+export function DisconnectWifi() {
+    return $Call.ByID(40992889);
+}
+
+/**
  * @param {string} id
  * @param {string} name
  * @param {string} title
@@ -115,7 +194,16 @@ export function DownloadVaultFile(id, name, title) {
  */
 export function Embed(model, input) {
     return $Call.ByID(2399340007, model, input).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType3($result);
+        return $$createType5($result);
+    }));
+}
+
+/**
+ * @returns {$CancellablePromise<$models.TiinyFirmwareStatus>}
+ */
+export function FirmwareStatus() {
+    return $Call.ByID(1600612461).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType6($result);
     }));
 }
 
@@ -145,13 +233,34 @@ export function IndexVaultFile(id) {
 }
 
 /**
+ * @param {string} address
+ * @param {string} username
+ * @param {string} password
+ * @param {string} email
+ * @param {string} code
+ * @returns {$CancellablePromise<void>}
+ */
+export function InitializeAccount(address, username, password, email, code) {
+    return $Call.ByID(2040119807, address, username, password, email, code);
+}
+
+/**
+ * @param {string} model
+ * @param {boolean} all
+ * @returns {$CancellablePromise<void>}
+ */
+export function InterruptTasks(model, all) {
+    return $Call.ByID(2782514069, model, all);
+}
+
+/**
  * @param {string} model
  * @param {string} kind
  * @returns {$CancellablePromise<$models.TiinyMediaOptions>}
  */
 export function MediaOptions(model, kind) {
     return $Call.ByID(3262003044, model, kind).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType4($result);
+        return $$createType7($result);
     }));
 }
 
@@ -160,7 +269,7 @@ export function MediaOptions(model, kind) {
  */
 export function ModelStorage() {
     return $Call.ByID(3122716172).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType6($result);
+        return $$createType9($result);
     }));
 }
 
@@ -170,7 +279,7 @@ export function ModelStorage() {
  */
 export function Models(scope) {
     return $Call.ByID(419778476, scope).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType8($result);
+        return $$createType11($result);
     }));
 }
 
@@ -182,7 +291,7 @@ export function Models(scope) {
  */
 export function OCR(model, image, layout) {
     return $Call.ByID(3893458434, model, image, layout).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType9($result);
+        return $$createType12($result);
     }));
 }
 
@@ -191,8 +300,16 @@ export function OCR(model, image, layout) {
  */
 export function PowerActions() {
     return $Call.ByID(2001648654).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType10($result);
+        return $$createType13($result);
     }));
+}
+
+/**
+ * @param {string} version
+ * @returns {$CancellablePromise<void>}
+ */
+export function PrepareFirmware(version) {
+    return $Call.ByID(2168341384, version);
 }
 
 /**
@@ -201,8 +318,19 @@ export function PowerActions() {
  */
 export function QueryVault(question) {
     return $Call.ByID(3949351738, question).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType12($result);
+        return $$createType15($result);
     }));
+}
+
+/**
+ * @param {string} address
+ * @param {string} email
+ * @param {string} code
+ * @param {string} password
+ * @returns {$CancellablePromise<void>}
+ */
+export function RecoverPassword(address, email, code, password) {
+    return $Call.ByID(1202152275, address, email, code, password);
 }
 
 /**
@@ -212,6 +340,14 @@ export function QueryVault(question) {
  */
 export function RenameVaultFile(id, name) {
     return $Call.ByID(3555691686, id, name);
+}
+
+/**
+ * @param {string} version
+ * @returns {$CancellablePromise<void>}
+ */
+export function RestartFirmware(version) {
+    return $Call.ByID(56574836, version);
 }
 
 /**
@@ -226,8 +362,19 @@ export function RevealAPIKey() {
  */
 export function Scan() {
     return $Call.ByID(2348099343).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType13($result);
+        return $$createType16($result);
     }));
+}
+
+/**
+ * @param {string} address
+ * @param {string} action
+ * @param {string} email
+ * @param {string} password
+ * @returns {$CancellablePromise<void>}
+ */
+export function SendAccountCode(address, action, email, password) {
+    return $Call.ByID(278918374, address, action, email, password);
 }
 
 /**
@@ -247,12 +394,20 @@ export function SetVaultSummaryTime(value) {
 }
 
 /**
+ * @param {boolean} enabled
+ * @returns {$CancellablePromise<void>}
+ */
+export function SetWifiEnabled(enabled) {
+    return $Call.ByID(1795033436, enabled);
+}
+
+/**
  * @param {string} model
  * @returns {$CancellablePromise<$models.TiinySpeechOptions>}
  */
 export function SpeechOptions(model) {
     return $Call.ByID(3645330446, model).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType14($result);
+        return $$createType17($result);
     }));
 }
 
@@ -261,7 +416,7 @@ export function SpeechOptions(model) {
  */
 export function Status() {
     return $Call.ByID(3096376548).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType15($result);
+        return $$createType18($result);
     }));
 }
 
@@ -279,7 +434,7 @@ export function StopChat(id) {
  */
 export function SubmitVideo(request) {
     return $Call.ByID(913152329, request).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType16($result);
+        return $$createType19($result);
     }));
 }
 
@@ -313,7 +468,7 @@ export function UploadVaultFile(title) {
  */
 export function UsageStatistics(startDate) {
     return $Call.ByID(4044115018, startDate).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType17($result);
+        return $$createType20($result);
     }));
 }
 
@@ -323,7 +478,7 @@ export function UsageStatistics(startDate) {
  */
 export function VaultFiles(offset) {
     return $Call.ByID(3343980265, offset).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType18($result);
+        return $$createType21($result);
     }));
 }
 
@@ -332,7 +487,7 @@ export function VaultFiles(offset) {
  */
 export function VaultSummary() {
     return $Call.ByID(1994089282).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType19($result);
+        return $$createType22($result);
     }));
 }
 
@@ -341,29 +496,53 @@ export function VaultSummary() {
  */
 export function VideoJobs() {
     return $Call.ByID(2645121137).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType20($result);
+        return $$createType23($result);
+    }));
+}
+
+/**
+ * @returns {$CancellablePromise<$models.TiinyWifiNetwork[]>}
+ */
+export function WifiNetworks() {
+    return $Call.ByID(3567816004).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType25($result);
+    }));
+}
+
+/**
+ * @returns {$CancellablePromise<$models.TiinyWifiStatus>}
+ */
+export function WifiStatus() {
+    return $Call.ByID(588380817).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType26($result);
     }));
 }
 
 // Private type creation functions
-const $$createType0 = $models.TiinyChatResult.createFrom;
-const $$createType1 = $models.TiinyDevice.createFrom;
-const $$createType2 = $models.TiinyDecisionResult.createFrom;
-const $$createType3 = $models.TiinyEmbeddingResult.createFrom;
-const $$createType4 = $models.TiinyMediaOptions.createFrom;
-const $$createType5 = $models.TiinyModelStorage.createFrom;
-const $$createType6 = $Create.Array($$createType5);
-const $$createType7 = $models.TiinyModel.createFrom;
-const $$createType8 = $Create.Array($$createType7);
-const $$createType9 = $models.TiinyOCRResult.createFrom;
-const $$createType10 = $models.TiinyPowerActions.createFrom;
-const $$createType11 = $models.TiinyVaultMatch.createFrom;
-const $$createType12 = $Create.Array($$createType11);
-const $$createType13 = $Create.Array($$createType1);
-const $$createType14 = $models.TiinySpeechOptions.createFrom;
-const $$createType15 = $models.TiinyStatus.createFrom;
-const $$createType16 = $models.TiinyVideoJob.createFrom;
-const $$createType17 = $models.TiinyUsageStatistics.createFrom;
-const $$createType18 = $models.TiinyVaultPage.createFrom;
-const $$createType19 = $models.TiinyVaultSummary.createFrom;
-const $$createType20 = $Create.Array($$createType16);
+const $$createType0 = $models.TiinyAccount.createFrom;
+const $$createType1 = $models.TiinyChatResult.createFrom;
+const $$createType2 = $Create.Array($Create.Any);
+const $$createType3 = $models.TiinyDevice.createFrom;
+const $$createType4 = $models.TiinyDecisionResult.createFrom;
+const $$createType5 = $models.TiinyEmbeddingResult.createFrom;
+const $$createType6 = $models.TiinyFirmwareStatus.createFrom;
+const $$createType7 = $models.TiinyMediaOptions.createFrom;
+const $$createType8 = $models.TiinyModelStorage.createFrom;
+const $$createType9 = $Create.Array($$createType8);
+const $$createType10 = $models.TiinyModel.createFrom;
+const $$createType11 = $Create.Array($$createType10);
+const $$createType12 = $models.TiinyOCRResult.createFrom;
+const $$createType13 = $models.TiinyPowerActions.createFrom;
+const $$createType14 = $models.TiinyVaultMatch.createFrom;
+const $$createType15 = $Create.Array($$createType14);
+const $$createType16 = $Create.Array($$createType3);
+const $$createType17 = $models.TiinySpeechOptions.createFrom;
+const $$createType18 = $models.TiinyStatus.createFrom;
+const $$createType19 = $models.TiinyVideoJob.createFrom;
+const $$createType20 = $models.TiinyUsageStatistics.createFrom;
+const $$createType21 = $models.TiinyVaultPage.createFrom;
+const $$createType22 = $models.TiinyVaultSummary.createFrom;
+const $$createType23 = $Create.Array($$createType19);
+const $$createType24 = $models.TiinyWifiNetwork.createFrom;
+const $$createType25 = $Create.Array($$createType24);
+const $$createType26 = $models.TiinyWifiStatus.createFrom;

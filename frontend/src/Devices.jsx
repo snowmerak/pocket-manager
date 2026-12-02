@@ -4,11 +4,15 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { DeviceAccount, DisconnectedAccount } from "./DeviceAccount"
+import { DeviceMaintenance } from "./DeviceMaintenance"
+import { DeviceTasks } from "./DeviceTasks"
 import { StorageOverview } from "./StorageOverview"
 import { Meter, Notice, Segmented, errorMessage, tiiny, useTiinyQuery } from "./shared"
 import { localFormatter, t } from "./i18n"
 
 const authOptions = [["key", "API 키"], ["password", "비밀번호"]]
+const deviceSections = [["overview", "개요"], ["maintenance", "네트워크와 펌웨어"], ["account", "계정"]]
 const usageMetrics = [["npu", "NPU"], ["npuMemory", "NPU 메모리"], ["cpu", "CPU"], ["ram", "RAM"], ["disk", "디스크"]]
 
 export function Devices({ onConnect, initialAddress = "" }) {
@@ -19,6 +23,7 @@ export function Devices({ onConnect, initialAddress = "" }) {
   const [method, setMethod] = useState("key")
   const [connecting, setConnecting] = useState(false)
   const [connectError, setConnectError] = useState("")
+  const [accountNotice, setAccountNotice] = useState("")
 
   async function scan() {
     setScanState("searching")
@@ -40,6 +45,7 @@ export function Devices({ onConnect, initialAddress = "" }) {
     input.value = ""
     setConnecting(true)
     setConnectError("")
+    setAccountNotice("")
     try {
       onConnect(await tiiny.Connect({
         address,
@@ -103,11 +109,18 @@ export function Devices({ onConnect, initialAddress = "" }) {
               <Input key={method} name="credential" type="password" placeholder={method === "key" ? t("TiinyOS의 API 키 입력") : t("Tiiny 비밀번호 입력")} autoComplete="off" required disabled={connecting} spellCheck={false} />
             </label>
             {connectError && <Notice>{connectError}</Notice>}
+            {accountNotice && <p className="quiet" role="status">{t(accountNotice)}</p>}
             <Button size="lg" type="submit" disabled={connecting}>
               {connecting ? <LoaderCircle data-icon="inline-start" className="animate-spin" /> : <Plug data-icon="inline-start" />}
               {connecting ? t("연결 중") : t("연결")}
             </Button>
           </form>
+          <DisconnectedAccount address={address} disabled={connecting} onDone={mode => {
+            setConnectError("")
+            setMethod("password")
+            setAccountNotice(mode === "initialize" ? "장치 초기 설정을 마쳤습니다. 비밀번호로 연결하세요."
+              : "비밀번호를 재설정했습니다. 새 비밀번호로 연결하세요.")
+          }} />
         </section>
       </div>
     </>
@@ -131,15 +144,13 @@ function DeviceRow({ device, onSelect, connecting }) {
   )
 }
 
-export function DeviceStatus({ device, active, onPowerAccepted }) {
-  const status = useTiinyQuery(tiiny.Status, active, 4000)
-  const power = useTiinyQuery(tiiny.PowerActions, active, 8000)
-  const tasks = status.error ? [] : status.data?.tasks ?? []
-  const taskCount = tasks.reduce((total, task) => total + task.count, 0)
+export function DeviceStatus({ device, active, onPowerAccepted, onPasswordChanged }) {
+  const [section, setSection] = useState("overview")
+  const [reportedVersion, setReportedVersion] = useState("")
+  const overview = active && section === "overview"
+  const status = useTiinyQuery(tiiny.Status, overview, 4000)
+  const power = useTiinyQuery(tiiny.PowerActions, overview, 8000)
   const utilization = localFormatter(Intl.NumberFormat, { style: "percent" })
-  const taskMessage = status.error ? "장치 상태를 불러올 수 없습니다."
-    : !status.data ? "장치에서 작업을 불러오고 있습니다."
-      : status.data.tasksAvailable ? "실행 중인 작업이 없습니다." : "장치에서 작업 목록을 제공하지 않습니다."
 
   function refresh() {
     void status.refresh()
@@ -150,57 +161,45 @@ export function DeviceStatus({ device, active, onPowerAccepted }) {
     <>
       <div className="page-heading">
         <div><h1>{t("장치")}</h1><p>{device.name}</p></div>
-        <Button variant="outline" onClick={refresh}><RefreshCw data-icon="inline-start" />{t("새로고침")}</Button>
+        {section === "overview" && <Button variant="outline" onClick={refresh}><RefreshCw data-icon="inline-start" />{t("새로고침")}</Button>}
       </div>
-      {status.error && <Notice action={status.refresh}>{status.error}</Notice>}
-      <section className="surface metric-strip" aria-label={t("자원 사용률")}>
-        {usageMetrics.map(([key, label]) => {
-          const value = status.data?.metrics[key]
-          return (
-            <div className="metric" key={key}>
-              <span>{t(label)}</span>
-              <strong>{value == null ? "—" : utilization.format(value / 100)}</strong>
-              <Meter label={t(label)} value={value} />
-            </div>
-          )
-        })}
-      </section>
-      <StorageOverview storage={status.error ? null : status.data?.storage} error={status.data?.storageError}
-        unavailable={Boolean(status.error)} onRefresh={status.refresh} />
-      <div className="status-grid">
-        <section className="surface" aria-labelledby="information-title">
-          <div className="surface-heading"><h2 id="information-title">{t("장치 정보")}</h2></div>
-          <dl className="info-list">
-            <div><dt>{t("장치 이름")}</dt><dd>{device.name}</dd></div>
-            <div><dt>{t("장치 IP")}</dt><dd>{device.addresses[0]}</dd></div>
-            <div><dt>{t("장치 ID")}</dt><dd>{device.id}</dd></div>
-            <div><dt>{t("서비스 버전")}</dt><dd>{device.version || "—"}</dd></div>
-            <div><dt>{t("상태")}</dt><dd><Badge variant="secondary">{t("연결됨")}</Badge></dd></div>
-            {active && device.apiKeyAvailable && <div><dt>{t("API 키")}</dt><dd><DeviceAPIKey /></dd></div>}
-          </dl>
-          <DevicePower device={device} power={power} onAccepted={onPowerAccepted} />
-        </section>
-        <section className="surface" aria-labelledby="tasks-title">
-          <div className="surface-heading"><h2 id="tasks-title">{t("실행 중인 작업")}</h2>
-            {!status.error && status.data?.tasksAvailable && <Badge variant="secondary">{t("작업 {0}건", taskCount)}</Badge>}
-          </div>
-          {!status.error && status.data?.tasksError ? <div className="surface-inset"><Notice action={status.refresh}>{status.data.tasksError}</Notice></div> : (
-            <div className="table-scroll"><table className="data-table tasks-table">
-              <thead><tr><th>{t("작업")}</th><th>{t("모델 ID")}</th><th>{t("시작 시각")}</th></tr></thead>
-              <tbody>
-                {tasks.map((task, i) => (
-                  <tr key={`${task.name}:${task.model}:${task.startedAt}:${i}`}>
-                    <td>{task.name || "—"}{task.count > 1 && <small>{t("동시 요청 {0}건", task.count)}</small>}</td>
-                    <td>{task.model || "—"}</td>
-                    <td>{formatTaskTime(task.startedAt)}</td>
-                  </tr>
-                ))}
-                {!tasks.length && <tr><td colSpan={3} className="table-empty">{t(taskMessage)}</td></tr>}
-              </tbody>
-            </table></div>
-          )}
-        </section>
+      <div className="device-sections">
+        <Segmented label={t("장치 관리")} options={deviceSections} value={section} onChange={setSection} />
       </div>
+      <div hidden={section !== "overview"}>
+        {status.error && <Notice action={status.refresh}>{status.error}</Notice>}
+        <section className="surface metric-strip" aria-label={t("자원 사용률")}>
+          {usageMetrics.map(([key, label]) => {
+            const value = status.data?.metrics[key]
+            return (
+              <div className="metric" key={key}>
+                <span>{t(label)}</span>
+                <strong>{value == null ? "—" : utilization.format(value / 100)}</strong>
+                <Meter label={t(label)} value={value} />
+              </div>
+            )
+          })}
+        </section>
+        <StorageOverview storage={status.error ? null : status.data?.storage} error={status.data?.storageError}
+          unavailable={Boolean(status.error)} onRefresh={status.refresh} />
+        <div className="status-grid">
+          <section className="surface" aria-labelledby="information-title">
+            <div className="surface-heading"><h2 id="information-title">{t("장치 정보")}</h2></div>
+            <dl className="info-list">
+              <div><dt>{t("장치 이름")}</dt><dd>{device.name}</dd></div>
+              <div><dt>{t("장치 IP")}</dt><dd>{device.addresses[0]}</dd></div>
+              <div><dt>{t("장치 ID")}</dt><dd>{device.id}</dd></div>
+              <div><dt>{t("서비스 버전")}</dt><dd>{reportedVersion || device.version || "—"}</dd></div>
+              <div><dt>{t("상태")}</dt><dd><Badge variant="secondary">{t("연결됨")}</Badge></dd></div>
+              {active && device.apiKeyAvailable && <div><dt>{t("API 키")}</dt><dd><DeviceAPIKey /></dd></div>}
+            </dl>
+            <DevicePower device={device} power={power} onAccepted={onPowerAccepted} />
+          </section>
+          <DeviceTasks status={status} />
+        </div>
+      </div>
+      {section === "maintenance" && <DeviceMaintenance active={active} version={reportedVersion || device.version} onVersion={setReportedVersion} />}
+      {section === "account" && <DeviceAccount active={active} onPasswordChanged={onPasswordChanged} />}
     </>
   )
 }
@@ -248,13 +247,6 @@ function DeviceAPIKeyValue() {
       </DialogFooter>
     </>
   )
-}
-
-function formatTaskTime(value) {
-  const timestamp = Date.parse(value)
-  if (!Number.isFinite(timestamp)) return "—"
-  const taskTime = localFormatter(Intl.DateTimeFormat, { dateStyle: "short", timeStyle: "medium" })
-  return <time dateTime={value}>{taskTime.format(timestamp)}</time>
 }
 
 function DevicePower({ device, power, onAccepted }) {

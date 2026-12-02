@@ -33,6 +33,27 @@ type TiinyStatus struct {
 	TasksError     string        `json:"tasksError"`
 }
 
+func (s *TiinyService) InterruptTasks(ctx context.Context, model string, all bool) error {
+	if all && model != "" {
+		return errors.New("중단할 작업 범위를 선택하세요.")
+	}
+	path := modelsPath + "interrupt_all"
+	if !all {
+		base, err := modelPath(model)
+		if err != nil {
+			return err
+		}
+		path = base + "/interrupt"
+	}
+	client, ctx, done, err := s.operation(ctx, 10*time.Second)
+	if err != nil {
+		return err
+	}
+	defer done()
+	_, err = client.json(ctx, http.MethodPost, path, "", nil)
+	return err
+}
+
 func (c tiinyClient) serviceVersion(ctx context.Context) string {
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()

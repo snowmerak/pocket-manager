@@ -48,6 +48,48 @@ export class TiinyASRRequest {
     }
 }
 
+export class TiinyAccount {
+    /**
+     * Creates a new TiinyAccount instance.
+     * @param {Partial<TiinyAccount>} [$$source = {}] - The source object to create the TiinyAccount.
+     */
+    constructor($$source = {}) {
+        if (!("username" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["username"] = "";
+        }
+        if (!("email" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["email"] = "";
+        }
+        if (!("uninitialized" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["uninitialized"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyAccount instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyAccount}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyAccount(/** @type {Partial<TiinyAccount>} */($$parsedSource));
+    }
+}
+
 export class TiinyAgentUsage {
     /**
      * Creates a new TiinyAgentUsage instance.
@@ -550,6 +592,69 @@ export class TiinyEmbeddingResult {
             $$parsedSource["data"] = $$createField0_0($$parsedSource["data"]);
         }
         return new TiinyEmbeddingResult(/** @type {Partial<TiinyEmbeddingResult>} */($$parsedSource));
+    }
+}
+
+export class TiinyFirmwareStatus {
+    /**
+     * Creates a new TiinyFirmwareStatus instance.
+     * @param {Partial<TiinyFirmwareStatus>} [$$source = {}] - The source object to create the TiinyFirmwareStatus.
+     */
+    constructor($$source = {}) {
+        if (!("supported" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["supported"] = false;
+        }
+        if (!("currentVersion" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["currentVersion"] = "";
+        }
+        if (!("targetVersion" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["targetVersion"] = "";
+        }
+        if (!("state" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["state"] = "";
+        }
+        if (!("progress" in $$source)) {
+            /**
+             * @member
+             * @type {number | null}
+             */
+            this["progress"] = null;
+        }
+        if (!("restartReady" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["restartReady"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyFirmwareStatus instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyFirmwareStatus}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyFirmwareStatus(/** @type {Partial<TiinyFirmwareStatus>} */($$parsedSource));
     }
 }
 
@@ -1859,6 +1964,83 @@ export class TiinyVoiceCloneRequest {
     static createFrom($$source = {}) {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new TiinyVoiceCloneRequest(/** @type {Partial<TiinyVoiceCloneRequest>} */($$parsedSource));
+    }
+}
+
+export class TiinyWifiNetwork {
+    /**
+     * Creates a new TiinyWifiNetwork instance.
+     * @param {Partial<TiinyWifiNetwork>} [$$source = {}] - The source object to create the TiinyWifiNetwork.
+     */
+    constructor($$source = {}) {
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyWifiNetwork instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyWifiNetwork}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyWifiNetwork(/** @type {Partial<TiinyWifiNetwork>} */($$parsedSource));
+    }
+}
+
+export class TiinyWifiStatus {
+    /**
+     * Creates a new TiinyWifiStatus instance.
+     * @param {Partial<TiinyWifiStatus>} [$$source = {}] - The source object to create the TiinyWifiStatus.
+     */
+    constructor($$source = {}) {
+        if (!("enabled" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["enabled"] = false;
+        }
+        if (!("connected" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["connected"] = false;
+        }
+        if (!("name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["name"] = "";
+        }
+        if (!("address" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["address"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TiinyWifiStatus instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {TiinyWifiStatus}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TiinyWifiStatus(/** @type {Partial<TiinyWifiStatus>} */($$parsedSource));
     }
 }
 

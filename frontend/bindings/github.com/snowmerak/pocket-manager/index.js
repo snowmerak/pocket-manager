@@ -9,6 +9,7 @@ export {
 
 export {
     TiinyASRRequest,
+    TiinyAccount,
     TiinyAgentUsage,
     TiinyChatDelta,
     TiinyChatResult,
@@ -20,6 +21,7 @@ export {
     TiinyDevice,
     TiinyEmbedding,
     TiinyEmbeddingResult,
+    TiinyFirmwareStatus,
     TiinyImageRequest,
     TiinyMediaOptions,
     TiinyMediaSize,
@@ -44,5 +46,7 @@ export {
     TiinyVaultSummary,
     TiinyVideoJob,
     TiinyVideoRequest,
-    TiinyVoiceCloneRequest
+    TiinyVoiceCloneRequest,
+    TiinyWifiNetwork,
+    TiinyWifiStatus
 } from "./models.js";

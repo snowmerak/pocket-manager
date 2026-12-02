@@ -29,7 +29,7 @@ export default function App() {
   const [device, setDevice] = useState(null)
   const [disconnecting, setDisconnecting] = useState(false)
   const [lastAddress, setLastAddress] = useState("")
-  const [powerMessage, setPowerMessage] = useState("")
+  const [connectionMessage, setConnectionMessage] = useState("")
   const [error, setError] = useState("")
   const content = useRef(null)
 
@@ -53,17 +53,20 @@ export default function App() {
   }
 
   function onConnect(nextDevice) {
-    setPowerMessage("")
+    setConnectionMessage("")
     setDevice(nextDevice)
   }
 
-  function onPowerAccepted(action) {
+  function endConnection(message) {
     setLastAddress(device.addresses[0])
-    setPowerMessage(action === "restart"
-      ? "재시작 요청을 보냈습니다. 장치가 켜지면 다시 연결하세요."
-      : "종료 요청을 보냈습니다. 장치 표시등이 꺼질 때까지 전원을 유지하세요.")
+    setConnectionMessage(message)
     setDevice(null)
     setPage("devices")
+  }
+
+  function onPowerAccepted(action) {
+    endConnection(action === "restart" ? "재시작 요청을 보냈습니다. 장치가 켜지면 다시 연결하세요."
+      : "종료 요청을 보냈습니다. 장치 표시등이 꺼질 때까지 전원을 유지하세요.")
   }
 
   return (
@@ -107,11 +110,12 @@ export default function App() {
       <main className="workspace-scroll" ref={content} tabIndex={0} aria-label={t("본문")}>
         <div className="workspace">
           {error && <Notice>{error}</Notice>}
-          {powerMessage && <p className="operation-status" role="status">{t(powerMessage)}</p>}
+          {connectionMessage && <p className="operation-status" role="status">{t(connectionMessage)}</p>}
           {page === "settings" && <Settings appearance={appearance} language={language.preference} />}
           {device ? (
             <>
-              <div hidden={page !== "devices"}><DeviceStatus device={device} active={page === "devices"} onPowerAccepted={onPowerAccepted} /></div>
+              <div hidden={page !== "devices"}><DeviceStatus device={device} active={page === "devices"} onPowerAccepted={onPowerAccepted}
+                onPasswordChanged={() => endConnection("비밀번호를 변경했습니다. 새 비밀번호로 다시 연결하세요.")} /></div>
               <div hidden={page !== "models"}><Models active={page === "models"} /></div>
               <div hidden={page !== "inference"}><Inference active={page === "inference"} /></div>
               <div hidden={page !== "vault"}><Vault active={page === "vault"} /></div>
