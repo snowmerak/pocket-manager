@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"sync/atomic"
 	"testing"
 )
@@ -86,6 +87,40 @@ func TestWifiDisconnectUsesLiveNetworkName(t *testing.T) {
 	})
 	if err := service.DisconnectWifi(t.Context()); err != nil || !disconnected.Load() {
 		t.Fatalf("disconnect did not reach the device: %v", err)
+	}
+}
+
+func TestWifiNetworksReadsDeviceList(t *testing.T) {
+	tests := []struct {
+		name  string
+		reply string
+		want  []TiinyWifiNetwork
+	}{
+		{
+			name:  "matches device response and preserves exact names",
+			reply: `{"wifis":[{"wifi_name":"Lab","signal_strength":-42,"need_password":true},{"wifi_name":"Lab"},{"wifi_name":""},{"wifi_name":" Guest "}]}`,
+			want:  []TiinyWifiNetwork{{Name: "Lab"}, {Name: " Guest "}},
+		},
+		{name: "empty scan", reply: `{"wifis":[]}`, want: []TiinyWifiNetwork{}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			service := managementFixture(t, func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodGet || r.URL.Path != tiinyWifiPath+"wifi_list" || r.Host != tiinyWifiHost {
+					t.Errorf("unexpected Wi-Fi scan request: %s %s %s", r.Method, r.Host, r.URL.Path)
+					http.NotFound(w, r)
+					return
+				}
+				fmt.Fprint(w, tc.reply)
+			})
+			got, err := service.WifiNetworks(t.Context())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got == nil || !slices.Equal(got, tc.want) {
+				t.Fatalf("got %#v, want %#v", got, tc.want)
+			}
+		})
 	}
 }
 

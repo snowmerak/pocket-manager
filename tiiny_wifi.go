@@ -59,7 +59,7 @@ func (s *TiinyService) WifiNetworks(ctx context.Context) ([]TiinyWifiNetwork, er
 	if err != nil {
 		return nil, err
 	}
-	rows, err := objectList(raw, "wifi_list", "networks", "data", "result", "list", "items")
+	rows, err := objectList(raw, "wifis", "wifi_list", "networks", "data", "result", "list", "items")
 	if err != nil {
 		return nil, err
 	}
