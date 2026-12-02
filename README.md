@@ -1,34 +1,66 @@
 # Pocket Manager
 
-A desktop app for managing Tiiny devices, running inference, and searching files in Tiiny Vault. Pocket Manager is built with Wails 3, Go, React, Vite, Tailwind CSS 4, and shadcn/ui.
+A desktop app for managing a Tiiny device from Windows or Linux. Browse and install models, run inference on the device, and search your Tiiny Vault files.
 
-## Download
+## Install
 
-Choose the asset for your operating system and CPU from [GitHub Releases](https://github.com/snowmerak/pocket-manager/releases).
+Choose the file that matches your operating system and CPU. [Download the latest release](https://github.com/snowmerak/pocket-manager/releases/latest)
 
 | Platform | amd64 (x64) | arm64 |
 | --- | --- | --- |
 | Windows | `pocket-manager-windows-amd64-installer.exe` | `pocket-manager-windows-arm64-installer.exe` |
 | Linux | `pocket-manager-linux-amd64.tar.gz` | `pocket-manager-linux-arm64.tar.gz` |
 
-On Windows, run the installer. Pocket Manager uses the Microsoft Edge WebView2 Runtime.
+**Windows.** Run the installer and open Pocket Manager. The app uses the Microsoft Edge WebView2 Runtime.
 
-On Linux, extract the archive and run `./pocket-manager` from the extraction directory. The binary uses GTK 4 and WebKitGTK 6.0. On Ubuntu 24.04 and compatible Debian-based distributions, install the runtime libraries with `sudo apt install libgtk-4-1 libwebkitgtk-6.0-4`.
+**Linux.** On Ubuntu 24.04, install the GTK 4 and WebKitGTK 6.0 runtime libraries, then extract and run the app. The example uses the amd64 archive. Use the arm64 filename on an ARM system.
+
+```sh
+sudo apt install libgtk-4-1 libwebkitgtk-6.0-4
+tar -xzf pocket-manager-linux-amd64.tar.gz
+./pocket-manager
+```
 
 ## Connect to Tiiny
 
-Open **Device** and enter the Tiiny IP address, or install the [Tiiny CLI](https://dev.tiiny.ai/#/quickstart) and choose **Scan for devices** to discover devices over USB-C or the local network. Connect with the API key from TiinyOS or the device password. Pocket Manager keeps credentials in memory for the current connection and clears the session on disconnect.
+1. Connect the Tiiny over USB-C or put both devices on the same network.
+2. In **Device → Direct connection**, enter the Tiiny IP address. To look up the IP, install the Tiiny CLI, select **Scan for devices**, and select the discovered device. [Tiiny SDK quickstart](https://dev.tiiny.ai/#/quickstart)
+3. Choose **API key** or **Password**, enter the key from TiinyOS or the device password, and select **Connect**. The header shows the device name and IP after connecting.
 
-- **Device** shows resource usage, storage, and active tasks. Supported devices can be restarted or shut down from the app.
-- **Model** lets you browse and filter the store, import supported Hugging Face models, manage downloads, and load, unload, or delete installed models. The download queue shows progress and offers cancel, resume, or retry where supported.
-- **Inference** runs streaming chat, OCR, image and video generation, Decision, embeddings, TTS, voice cloning, and speech recognition with compatible loaded models.
-- **Vault** manages files and indexing, searches indexed content, and configures automatic summaries.
-- **Statistics** shows weekly token usage and a breakdown by agent and model when the device provides usage data.
-- **Settings** controls the theme, accent color, and interface language. Available languages are English, Korean, Japanese, and Simplified Chinese.
+Pocket Manager keeps credentials in memory for the current session. If a password login returns an API key, use **Device → Show API key** to view or copy it.
 
-## Development
+## Download, load, and run a model
 
-Use Go 1.26 or later, the Wails 3.0.0 CLI, and Node.js with npm (20.19+ on Node 20, or 22.12+). Windows requires WebView2, and building the installer also requires NSIS (`makensis` on `PATH`). On Ubuntu 24.04, install the Linux build dependencies with `sudo apt install build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev`.
+1. Open **Model → Store**. Search by name or select model types, then click **Download**. Use **Import model** for compatible Hugging Face repositories.
+2. Open **Model → Download** to track progress. The device's reported state determines whether you can cancel, resume a paused download, or retry a failed one.
+3. Open **Model → Downloaded** and select **Load**. This tab also shows the installed size when the device reports it and offers **Delete** for unloaded models. To delete a loaded model, unload it from **Model → Loaded** first.
+4. Open **Inference**, pick a mode, and select a compatible loaded model. To try streaming chat, load a text-generation model, choose **Chat**, and send a message.
+
+The current source fixes the model type checkboxes in **Store**, **Download**, and **Downloaded**. On v0.1.0, use the search field to find models.
+
+Inference also supports OCR, image and video generation, Decision, embeddings, text-to-speech, voice cloning, and automatic speech recognition (ASR).
+
+## Vault, usage, and settings
+
+- **Vault.** Load a compatible embedding model, upload a file under **Files**, and request indexing. Once the file is indexed, open **Semantic search** to find relevant passages. Use **Automatic summaries** to configure the chat summary model and start time.
+- **Device.** Check resource usage, storage breakdown, and active inference tasks. Use **Restart device** or **Shut down device** on supported connections.
+- **Statistics.** Browse weekly token usage by model and agent when the device provides usage data.
+- **Settings.** Choose light or dark mode, a pastel accent color, and an interface language. The app supports English, Korean, Japanese, and Simplified Chinese.
+
+## Device management in the source build
+
+Build the current source for the following device controls. The published v0.1.0 release includes monitoring and power controls.
+
+| Where | What you can do |
+| --- | --- |
+| **Device → Overview** | Interrupt inference for one model or across the device. **Interrupt all tasks** also affects inference requested by other apps and agents. |
+| **Device → Network and firmware** | Scan for Wi-Fi networks and manage the device's connection. When the firmware service is available, check for updates, prepare a download, install once its status is **Ready to install**, and restart if prompted. |
+| **Device → Account** | Change the username or password and manage the recovery email. Reconnect with the new password after changing it. |
+| **Device → Direct connection** | Set up an unactivated device over USB-C or reset its password using a linked recovery email. |
+
+## Build from source
+
+Pocket Manager uses Wails 3, Go, React, Vite, Tailwind CSS, and shadcn/ui. Install Go 1.26 or later and Node.js with npm (20.19+ on Node 20, or 22.12+). On Windows, use WebView2 and install NSIS with `makensis` on `PATH` if you plan to package the installer. On Ubuntu 24.04, install `build-essential`, `pkg-config`, `libgtk-4-dev`, and `libwebkitgtk-6.0-dev`.
 
 ```sh
 git clone https://github.com/snowmerak/pocket-manager.git
@@ -37,11 +69,9 @@ go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
 wails3 dev
 ```
 
-Run `wails3 build` to produce `bin/pocket-manager.exe` on Windows or `bin/pocket-manager` on macOS and Linux. The Wails build installs the frontend dependencies and generates the Go bindings before compiling the frontend.
+Run `wails3 task build` to produce `bin/pocket-manager.exe` on Windows or `bin/pocket-manager` on Linux. The build installs frontend dependencies and generates the Go bindings. Run `go test ./...` to check the Go packages after the frontend has been built.
 
 On Windows, run `wails3 task package ARCH=amd64` or `wails3 task package ARCH=arm64` to produce the matching installer in `bin/`.
-
-Run `npx shadcn@latest add <component>` from `frontend/` to add more UI components.
 
 ## Release builds
 
