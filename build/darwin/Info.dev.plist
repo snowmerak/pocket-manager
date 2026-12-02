@@ -10,11 +10,11 @@
         <key>CFBundleIdentifier</key>
             <string>com.snowmerak.pocket-manager</string>
         <key>CFBundleVersion</key>
-            <string>0.2.0</string>
+            <string>0.2.1</string>
         <key>CFBundleGetInfoString</key>
             <string>Pocket Manager desktop app</string>
         <key>CFBundleShortVersionString</key>
-            <string>0.2.0</string>
+            <string>0.2.1</string>
         <key>CFBundleIconFile</key>
             <string>pocket-manager</string>
         <key>LSMinimumSystemVersion</key>
