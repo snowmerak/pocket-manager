@@ -40,6 +40,19 @@ The current source fixes the model type checkboxes in **Store**, **Download**, a
 
 Inference also supports OCR, image and video generation, Decision, embeddings, text-to-speech, voice cloning, and automatic speech recognition (ASR).
 
+### Call inference from a terminal
+
+In the current source build, open **Inference → API guide** and select **cURL**, **PowerShell**, **Bash**, or **Python**. The examples use the connected IP and the model selected for the current inference mode. Set `TIINY_API_KEY` in your terminal before running the example. For OCR, voice cloning, and ASR, put the input file named by the example in your working directory.
+
+To check a direct connection and list currently loaded OpenAI-compatible models, run the following in Bash or Git Bash with cURL 8.3 or later. Replace `192.168.219.119` with your Tiiny's local IP address. An empty `data` list means the request succeeded and the endpoint has no loaded models to list.
+
+```bash
+curl --fail-with-body --silent --show-error --noproxy '*' --max-time 10 \
+  --variable '%TIINY_API_KEY' \
+  --expand-header 'Authorization: Bearer {{TIINY_API_KEY}}' \
+  'http://192.168.219.119/v1/models'
+```
+
 ## Vault, usage, and settings
 
 - **Vault.** Load a compatible embedding model, upload a file under **Files**, and request indexing. Once the file is indexed, open **Semantic search** to find relevant passages. Use **Automatic summaries** to configure the chat summary model and start time.

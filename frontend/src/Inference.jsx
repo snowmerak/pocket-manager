@@ -3,6 +3,7 @@ import { Events } from "@wailsio/runtime"
 import { Image, LoaderCircle, MessageSquare, RefreshCw, ScanText, Send, Square, Trash2, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { InferenceGuide } from "./InferenceGuide"
 import { Decision, Embeddings, SpeechInference, TextToSpeech } from "./InferenceTools"
 import { ImageGeneration, VideoGeneration } from "./MediaGeneration"
 import { fetchLoaded } from "./Models"
@@ -36,7 +37,7 @@ function eligible(model, mode) {
   }
 }
 
-export function Inference({ active }) {
+export function Inference({ active, address }) {
   const [mode, setMode] = useState("chat")
   const [selected, setSelected] = useState({})
   const [busy, setBusy] = useState(false)
@@ -55,7 +56,10 @@ export function Inference({ active }) {
     <>
       <div className="page-heading">
         <div><h1>{t("추론")}</h1></div>
-        <Button variant="outline" onClick={loaded.refresh}><RefreshCw data-icon="inline-start" />{t("모델 새로고침")}</Button>
+        <div className="toolbar-actions">
+          <InferenceGuide address={address} mode={mode} modeLabel={modes.find(([id]) => id === mode)[1]} model={model} />
+          <Button variant="outline" onClick={loaded.refresh}><RefreshCw data-icon="inline-start" />{t("모델 새로고침")}</Button>
+        </div>
       </div>
       {loaded.error && <Notice action={loaded.refresh}>{loaded.error}</Notice>}
       <div className="inference-toolbar">
