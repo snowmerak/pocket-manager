@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { Events } from "@wailsio/runtime"
 import { Archive, Box, ChartNoAxesColumn, LogOut, MessageSquare, Monitor, Moon, Settings as SettingsIcon, Sun } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Devices, DeviceStatus } from "./Devices"
@@ -32,6 +33,13 @@ export default function App() {
   const [connectionMessage, setConnectionMessage] = useState("")
   const [error, setError] = useState("")
   const content = useRef(null)
+
+  useEffect(() => {
+    void Events.Emit("pocket-manager:tray-labels", {
+      open: t("창 열기"),
+      quit: t("Pocket Manager 종료"),
+    }).catch(() => {})
+  }, [language.locale])
 
   useLayoutEffect(() => {
     content.current.scrollTop = 0

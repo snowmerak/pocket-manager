@@ -2044,6 +2044,41 @@ export class TiinyWifiStatus {
     }
 }
 
+export class trayLabels {
+    /**
+     * Creates a new trayLabels instance.
+     * @param {Partial<trayLabels>} [$$source = {}] - The source object to create the trayLabels.
+     */
+    constructor($$source = {}) {
+        if (!("open" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["open"] = "";
+        }
+        if (!("quit" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["quit"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new trayLabels instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {trayLabels}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new trayLabels(/** @type {Partial<trayLabels>} */($$parsedSource));
+    }
+}
+
 // Private type creation functions
 const $$createType0 = $Create.Map($Create.Any, $Create.Any);
 const $$createType1 = $Create.Map($Create.Any, $Create.Any);

@@ -12,6 +12,7 @@ import type * as main$0 from "../../../../snowmerak/pocket-manager/models.js";
 declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
+            "pocket-manager:tray-labels": main$0.trayLabels;
             "tiiny:chat-delta": main$0.TiinyChatDelta;
         }
     }

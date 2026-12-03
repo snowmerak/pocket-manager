@@ -25,6 +25,7 @@ func main() {
 		Services:    []application.Service{application.NewService(service)},
 		Assets:      application.AssetOptions{Handler: application.AssetFileServerFS(assets), Middleware: service.mediaAssets},
 		Mac:         application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: true},
+		OnShutdown:  service.closeSession,
 	})
 
 	service.window = app.Window.NewWithOptions(application.WebviewWindowOptions{
@@ -36,6 +37,7 @@ func main() {
 		BackgroundColour: application.NewRGB(245, 247, 251),
 		URL:              "/",
 	})
+	configureBackgroundWindow(app, service.window)
 
 	if err := app.Run(); err != nil {
 		log.Fatal(err)

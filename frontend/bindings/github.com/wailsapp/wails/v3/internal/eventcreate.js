@@ -12,11 +12,13 @@ import * as main$0 from "../../../../snowmerak/pocket-manager/models.js";
 
 function configure() {
     Object.freeze(Object.assign($Create.Events, {
-        "tiiny:chat-delta": $$createType0,
+        "pocket-manager:tray-labels": $$createType0,
+        "tiiny:chat-delta": $$createType1,
     }));
 }
 
 // Private type creation functions
-const $$createType0 = main$0.TiinyChatDelta.createFrom;
+const $$createType0 = main$0.trayLabels.createFrom;
+const $$createType1 = main$0.TiinyChatDelta.createFrom;
 
 configure();

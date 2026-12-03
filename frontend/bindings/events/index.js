@@ -7,6 +7,11 @@
 import "../github.com/wailsapp/wails/v3/internal/eventcreate.js";
 
 /**
+ * Name of the custom event "pocket-manager:tray-labels".
+ */
+export const PocketManagerTrayLabels = "pocket-manager:tray-labels";
+
+/**
  * Name of the custom event "tiiny:chat-delta".
  */
 export const TiinyChatDelta = "tiiny:chat-delta";

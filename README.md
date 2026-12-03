@@ -29,6 +29,8 @@ tar -xzf pocket-manager-linux-amd64.tar.gz
 
 Pocket Manager keeps credentials in memory for the current session. If a password login returns an API key, use **Device → Show API key** to view or copy it.
 
+On Windows and Linux desktops with a system tray, closing the window keeps Pocket Manager and its device session running in the background. Click the Pocket Manager tray icon or choose **Open window** from its menu to return to the same window. Choose **Quit Pocket Manager** from the tray menu to exit the app.
+
 ## Download, load, and run a model
 
 1. Open **Model → Store**. Search by name or select model types, then click **Download**. Use **Import model** for compatible Hugging Face repositories.
