@@ -116,7 +116,7 @@ export default function App() {
         )}
       </aside>
       <main className="workspace-scroll" ref={content} tabIndex={0} aria-label={t("본문")}>
-        <div className="workspace">
+        <div className={device && page === "inference" ? "workspace workspace-inference" : "workspace"}>
           {error && <Notice>{error}</Notice>}
           {connectionMessage && <p className="operation-status" role="status">{t(connectionMessage)}</p>}
           {page === "settings" && <Settings appearance={appearance} language={language.preference} />}
@@ -125,7 +125,7 @@ export default function App() {
               <div hidden={page !== "devices"}><DeviceStatus device={device} active={page === "devices"} onPowerAccepted={onPowerAccepted}
                 onPasswordChanged={() => endConnection("비밀번호를 변경했습니다. 새 비밀번호로 다시 연결하세요.")} /></div>
               <div hidden={page !== "models"}><Models active={page === "models"} /></div>
-              <div hidden={page !== "inference"}><Inference active={page === "inference"} address={device.addresses[0]} /></div>
+              <div className="inference-page" hidden={page !== "inference"}><Inference active={page === "inference"} address={device.addresses[0]} /></div>
               <div hidden={page !== "vault"}><Vault active={page === "vault"} /></div>
               <div hidden={page !== "statistics"}><Statistics active={page === "statistics"} /></div>
             </>

@@ -73,7 +73,7 @@ export function Inference({ active, address }) {
         <Segmented label={t("추론 방식")} options={modes} value={mode} onChange={setMode} disabled={busy} />
       </div>
       {!model && !loaded.loading && !loaded.error && <p className="quiet inference-help">{waitingForModel ? t("로드가 끝나면 모델을 선택할 수 있습니다.") : t("모델 화면에서 {0} 모델을 로드하세요.", t(modelLabels[mode]))}</p>}
-      <div hidden={mode !== "chat"}><Chat model={mode === "chat" ? model : ""} onBusy={setBusy} /></div>
+      <div className="inference-chat" hidden={mode !== "chat"}><Chat model={mode === "chat" ? model : ""} onBusy={setBusy} /></div>
       <div hidden={mode !== "ocr"}><OCR model={mode === "ocr" ? model : ""} onBusy={setBusy} /></div>
       <div hidden={mode !== "image"}><ImageGeneration model={modelForMode("image")} active={active && mode === "image"} onBusy={setBusy} /></div>
       <div hidden={mode !== "video"}><VideoGeneration model={modelForMode("video")} active={active && mode === "video"} onBusy={setBusy} /></div>

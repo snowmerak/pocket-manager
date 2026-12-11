@@ -267,8 +267,14 @@ input[data-slot="input"], textarea[data-slot="textarea"] { background: var(--car
 .inference-toolbar .segmented { flex-wrap: wrap; max-width: 100%; }
 .inline-field { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; font-size: 13px; font-weight: 560; }
 .inference-help { margin: 0 0 12px; }
-.chat-workspace { display: grid; gap: 10px; }
-.transcript { min-height: 265px; height: clamp(265px, 43vh, 560px); overflow-y: auto; overscroll-behavior: contain; }
+.workspace-inference { display: flex; flex-direction: column; min-height: 100%; }
+.inference-page:not([hidden]), .inference-chat:not([hidden]), .chat-workspace {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+.chat-workspace { gap: 10px; }
+.transcript { flex: 1 0 auto; height: 0; min-height: 120px; overflow-y: auto; overscroll-behavior: contain; }
 .chat-empty { height: 100%; }
 .message-list { display: grid; gap: 13px; padding: 16px; }
 .message { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; }
