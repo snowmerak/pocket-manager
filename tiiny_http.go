@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -22,7 +23,10 @@ const (
 	maxTiinyJSON    = 24 << 20
 )
 
-var errTiinyNotFound = errors.New("장치에서 요청한 모델 또는 API를 찾을 수 없습니다 (HTTP 404).")
+var (
+	errTiinyNotFound    = errors.New("장치에서 요청한 모델 또는 API를 찾을 수 없습니다 (HTTP 404).")
+	deviceHostnameLabel = regexp.MustCompile(`^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$`)
+)
 
 type tiinyClient struct {
 	base url.URL
@@ -49,11 +53,39 @@ func newTiinyHTTPClient() *http.Client {
 }
 
 func deviceAddress(value string) (string, error) {
-	addr, err := netip.ParseAddr(strings.TrimSpace(strings.Trim(strings.TrimSpace(value), "[]")))
-	if err != nil || addr.IsUnspecified() || addr.IsMulticast() || addr.String() == "255.255.255.255" {
-		return "", errors.New("장치의 IPv4 또는 IPv6 주소를 입력하세요.")
+	value = strings.TrimSpace(value)
+	if address, ok := deviceIP(value); ok {
+		return address, nil
 	}
-	return addr.Unmap().String(), nil
+	if isDeviceHostname(value) {
+		return strings.ToLower(value), nil
+	}
+	return "", errors.New("장치의 IP 주소 또는 호스트 이름을 입력하세요.")
+}
+
+func isDeviceHostname(value string) bool {
+	name := strings.TrimSuffix(value, ".")
+	if len(name) > 253 || !strings.ContainsAny(name, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+		return false
+	}
+	for label := range strings.SplitSeq(name, ".") {
+		if !deviceHostnameLabel.MatchString(label) {
+			return false
+		}
+	}
+	return true
+}
+
+func deviceIP(value string) (string, bool) {
+	addr, err := netip.ParseAddr(strings.TrimSpace(strings.Trim(strings.TrimSpace(value), "[]")))
+	if err != nil {
+		return "", false
+	}
+	addr = addr.Unmap()
+	if addr.IsUnspecified() || addr.IsMulticast() || addr.String() == "255.255.255.255" {
+		return "", false
+	}
+	return addr.String(), true
 }
 
 func (c tiinyClient) request(ctx context.Context, method, path, host string, payload any) (*http.Response, error) {
@@ -103,11 +135,14 @@ func (c tiinyClient) requestWithHeaders(ctx context.Context, method, path, host 
 	}
 	response, err := c.http.Do(req)
 	if err != nil {
+		var dnsError *net.DNSError
 		switch {
 		case ctx.Err() != nil:
 			return nil, ctx.Err()
 		case isTimeout(err):
 			return nil, errors.New("Tiiny 응답 시간이 초과됐습니다.")
+		case errors.As(err, &dnsError) && dnsError.IsNotFound:
+			return nil, errors.New("장치 이름을 찾을 수 없습니다. 이름과 DNS 설정을 확인하세요.")
 		default:
 			return nil, errors.New("Tiiny에 연결할 수 없습니다. 주소와 USB-C 또는 네트워크 연결을 확인하세요.")
 		}

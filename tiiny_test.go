@@ -11,6 +11,29 @@ import (
 	"testing"
 )
 
+func TestDeviceAddress(t *testing.T) {
+	for _, test := range []struct{ input, want string }{
+		{" Tiiny-Example ", "tiiny-example"},
+		{"Tiiny-Example.Tailnet.ts.net", "tiiny-example.tailnet.ts.net"},
+		{"Tiiny-Example.Tailnet.ts.net.", "tiiny-example.tailnet.ts.net."},
+		{"192.168.0.10", "192.168.0.10"},
+		{"[fe80::1%4]", "fe80::1%4"},
+		{"https://tiiny-example", ""},
+		{"tiiny-example:80", ""},
+		{"tiiny-example/", ""},
+		{"-tiiny-example", ""},
+		{"tiiny-example..ts.net", ""},
+		{strings.Repeat("a", 64) + ".ts.net", ""},
+		{"192.168.0.999", ""},
+		{"0.0.0.0", ""},
+	} {
+		address, err := deviceAddress(test.input)
+		if address != test.want || (err == nil) != (test.want != "") {
+			t.Errorf("deviceAddress(%q) = %q, %v; want %q", test.input, address, err, test.want)
+		}
+	}
+}
+
 func TestParseScanTable(t *testing.T) {
 	output := "Scanning for Tiiny devices over USB-C and local network...\r\n" +
 		"|#|Name|Device ID|Connection|IP Address|Status|\r\n" +

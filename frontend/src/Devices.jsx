@@ -64,7 +64,7 @@ export function Devices({ onConnect, initialAddress = "" }) {
       <div className="page-heading">
         <div>
           <h1>{t("장치")}</h1>
-          <p>{t("USB-C 또는 같은 네트워크의 Tiiny를 검색하고 연결하세요.")}</p>
+          <p>{t("Tiiny를 검색하거나 IP 주소 또는 Tailscale 이름으로 연결하세요.")}</p>
         </div>
       </div>
       <div className="device-toolbar">
@@ -88,7 +88,7 @@ export function Devices({ onConnect, initialAddress = "" }) {
                     <div className="empty-state discovery-empty" role="status">
                       <Monitor size={25} aria-hidden="true" />
                       <strong>{scanState === "searching" ? t("연결 가능한 장치를 찾고 있습니다") : t("검색된 장치가 없습니다")}</strong>
-                      <p>{t("장치 검색을 실행하거나 IP로 직접 연결하세요.")}</p>
+                      <p>{t("장치 검색을 실행하거나 장치 주소로 직접 연결하세요.")}</p>
                     </div>
                   </td></tr>
                 )}
@@ -100,8 +100,8 @@ export function Devices({ onConnect, initialAddress = "" }) {
           <h2 id="connect-title">{t("직접 연결")}</h2>
           <form className="field-stack" onSubmit={connect} autoComplete="off">
             <label className="form-field">
-              <span>{t("장치 IP")}</span>
-              <Input value={address} onChange={(event) => setAddress(event.target.value)} placeholder={t("예: 192.168.0.10")} autoCapitalize="none" spellCheck={false} required disabled={connecting} />
+              <span>{t("장치 주소")}</span>
+              <Input value={address} onChange={(event) => setAddress(event.target.value)} placeholder={t("예: 192.168.0.10 또는 tiiny-example")} autoCapitalize="none" spellCheck={false} required disabled={connecting} />
             </label>
             <Segmented label={t("인증 방식")} options={authOptions} value={method} onChange={setMethod} disabled={connecting} />
             <label className="form-field">
@@ -187,7 +187,7 @@ export function DeviceStatus({ device, active, onPowerAccepted, onPasswordChange
             <div className="surface-heading"><h2 id="information-title">{t("장치 정보")}</h2></div>
             <dl className="info-list">
               <div><dt>{t("장치 이름")}</dt><dd>{device.name}</dd></div>
-              <div><dt>{t("장치 IP")}</dt><dd>{device.addresses[0]}</dd></div>
+              <div><dt>{t("장치 주소")}</dt><dd>{device.addresses[0]}</dd></div>
               <div><dt>{t("장치 ID")}</dt><dd>{device.id}</dd></div>
               <div><dt>{t("서비스 버전")}</dt><dd>{reportedVersion || device.version || "—"}</dd></div>
               <div><dt>{t("상태")}</dt><dd><Badge variant="secondary">{t("연결됨")}</Badge></dd></div>

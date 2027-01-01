@@ -23,9 +23,9 @@ tar -xzf pocket-manager-linux-amd64.tar.gz
 
 ## Connect to Tiiny
 
-1. Connect the Tiiny over USB-C or put both devices on the same network.
-2. In **Device → Direct connection**, enter the Tiiny IP address. To look up the IP, install the Tiiny CLI, select **Scan for devices**, and select the discovered device. [Tiiny SDK quickstart](https://dev.tiiny.ai/#/quickstart)
-3. Choose **API key** or **Password**, enter the key from TiinyOS or the device password, and select **Connect**. The header shows the device name and IP after connecting.
+1. Connect the Tiiny over USB-C, your local network, or Tailscale.
+2. In **Device → Direct connection**, enter the Tiiny IP address or hostname. With Tailscale MagicDNS, use the device name or its full `.ts.net` hostname. For local discovery, install the Tiiny CLI, select **Scan for devices**, and select the discovered device. [Tiiny SDK quickstart](https://dev.tiiny.ai/#/quickstart) · [Tailscale MagicDNS](https://tailscale.com/docs/features/magicdns)
+3. Choose **API key** or **Password**, enter the key from TiinyOS or the device password, and select **Connect**. The header shows the device name and connection address.
 
 Pocket Manager keeps credentials in memory for the current session. If a password login returns an API key, use **Device → Show API key** to view or copy it.
 
@@ -46,7 +46,7 @@ Inference also supports OCR, image and video generation, Decision, embeddings, t
 
 Open **Inference → API guide** and select **cURL**, **PowerShell**, **Bash**, or **Python**. The examples use the connected IP and the model selected for the current inference mode. Set `TIINY_API_KEY` in your terminal before running the example. For OCR, voice cloning, and ASR, put the input file named by the example in your working directory.
 
-To check a direct connection and list currently loaded OpenAI-compatible models, run the following in Bash or Git Bash with cURL 8.3 or later. Replace `192.168.219.119` with your Tiiny's local IP address. An empty `data` list means the request succeeded and the endpoint has no loaded models to list.
+To check a direct connection and list currently loaded OpenAI-compatible models, run the following in Bash or Git Bash with cURL 8.3 or later. Replace `192.168.219.119` with your Tiiny's IP address or hostname. An empty `data` list means the request succeeded and the endpoint has no loaded models to list.
 
 ```bash
 curl --fail-with-body --silent --show-error --noproxy '*' --max-time 10 \

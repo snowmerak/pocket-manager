@@ -37,7 +37,7 @@ func tiinyCLI() (string, error) {
 			}
 		}
 	}
-	return "", errors.New("Tiiny CLI를 찾을 수 없습니다. SDK를 설치하거나 IP로 직접 연결하세요.")
+	return "", errors.New("Tiiny CLI를 찾을 수 없습니다. SDK를 설치하거나 장치 주소로 직접 연결하세요.")
 }
 
 func (s *TiinyService) Scan(ctx context.Context) ([]TiinyDevice, error) {
@@ -94,8 +94,8 @@ func parseScanTable(output string) ([]TiinyDevice, error) {
 		addresses := []string{}
 		seen := map[string]bool{}
 		for value := range strings.SplitSeq(fields[end-2], ",") {
-			address, err := deviceAddress(value)
-			if err == nil && !seen[address] {
+			address, ok := deviceIP(value)
+			if ok && !seen[address] {
 				addresses = append(addresses, address)
 				seen[address] = true
 			}
@@ -110,7 +110,7 @@ func parseScanTable(output string) ([]TiinyDevice, error) {
 		}
 	}
 	if !recognized && len(devices) == 0 {
-		return nil, errors.New("현재 Tiiny CLI의 검색 결과 형식을 읽을 수 없습니다. IP로 직접 연결하세요.")
+		return nil, errors.New("현재 Tiiny CLI의 검색 결과 형식을 읽을 수 없습니다. 장치 주소로 직접 연결하세요.")
 	}
 	return devices, nil
 }
@@ -129,7 +129,7 @@ func (s *TiinyService) readDevice(ctx context.Context, address string) (TiinyDev
 		Version:   firstText(asObject(object["service"]), "version", "service_version"),
 	}
 	if device.ID == "" || device.Name == "" {
-		return TiinyDevice{}, errors.New("입력한 IP에서 Tiiny 장치를 확인할 수 없습니다.")
+		return TiinyDevice{}, errors.New("입력한 주소에서 Tiiny 장치를 확인할 수 없습니다.")
 	}
 	return device, nil
 }

@@ -15,13 +15,15 @@ func TestRevealAPIKeyRequiresPasswordLoginWithAPIKey(t *testing.T) {
 	const password = "fixture-password"
 	const credential = "fixture-credential"
 	for _, test := range []struct {
-		name, loginField string
-		wantKey          bool
+		name, loginField, address string
+		wantKey                   bool
 	}{
-		{name: "password login", loginField: "auth_key", wantKey: true},
-		{name: "API key alias", loginField: "api_key", wantKey: true},
-		{name: "session token", loginField: "auth_token"},
-		{name: "API key login"},
+		{name: "password login", loginField: "auth_key", address: "127.0.0.1", wantKey: true},
+		{name: "API key alias", loginField: "api_key", address: "127.0.0.1", wantKey: true},
+		{name: "session token", loginField: "auth_token", address: "127.0.0.1"},
+		{name: "API key login", address: "127.0.0.1"},
+		{name: "password login by hostname", loginField: "auth_key", address: "tiiny-example", wantKey: true},
+		{name: "API key login by FQDN", address: "tiiny-example.tailnet.ts.net"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			var calls atomic.Int32
@@ -54,13 +56,17 @@ func TestRevealAPIKeyRequiresPasswordLoginWithAPIKey(t *testing.T) {
 			defer server.Close()
 			client := newTiinyHTTPClient()
 			transport := client.Transport.(*http.Transport)
-			transport.DialContext = func(ctx context.Context, network, _ string) (net.Conn, error) {
+			transport.DialContext = func(ctx context.Context, network, address string) (net.Conn, error) {
+				host, _, err := net.SplitHostPort(address)
+				if err != nil || host != test.address {
+					return nil, fmt.Errorf("dial address = %q, want host %q", address, test.address)
+				}
 				return (&net.Dialer{}).DialContext(ctx, network, server.Listener.Addr().String())
 			}
 			defer transport.CloseIdleConnections()
 			service := &TiinyService{http: client}
 			defer service.Disconnect()
-			input := TiinyConnection{Address: "127.0.0.1"}
+			input := TiinyConnection{Address: test.address}
 			if test.loginField != "" {
 				input.Password = password
 			} else {
@@ -69,6 +75,9 @@ func TestRevealAPIKeyRequiresPasswordLoginWithAPIKey(t *testing.T) {
 			device, err := service.Connect(t.Context(), input)
 			if err != nil {
 				t.Fatal(err)
+			}
+			if len(device.Addresses) != 1 || device.Addresses[0] != test.address {
+				t.Errorf("device addresses = %v, want %q", device.Addresses, test.address)
 			}
 			if device.APIKeyAvailable != test.wantKey {
 				t.Errorf("API key availability = %v, want %v", device.APIKeyAvailable, test.wantKey)
